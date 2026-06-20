@@ -5,6 +5,18 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
 export const PROFILE_ID =
   process.env.NEXT_PUBLIC_PROFILE_ID || "f52ba30f-3de8-41ed-9f5f-abdad1de26e9";
 
+// Active profile — an onboarded profile (stored in localStorage) overrides the default,
+// so the dashboard follows whoever just onboarded.
+export function pid(): string {
+  if (typeof window !== "undefined") {
+    return localStorage.getItem("cnvrted_profile_id") || PROFILE_ID;
+  }
+  return PROFILE_ID;
+}
+export function setProfileId(id: string) {
+  if (typeof window !== "undefined") localStorage.setItem("cnvrted_profile_id", id);
+}
+
 // ---- seed-shaped types (loose; mirrors data/seed.ts) ----
 export type SeedShape = {
   scan: { lastScan: string; threshold: number };
@@ -66,7 +78,7 @@ async function getJSON(path: string, init?: RequestInit) {
 }
 
 export async function fetchResults(): Promise<Partial<SeedShape>> {
-  const j = await getJSON(`/leads/v2/results/${PROFILE_ID}`);
+  const j = await getJSON(`/leads/v2/results/${pid()}`);
   const leads = (j.leads || []).map(mapLead);
   return {
     status: j.status || "idle",
@@ -78,7 +90,7 @@ export async function fetchResults(): Promise<Partial<SeedShape>> {
 
 export async function fetchColdList(): Promise<Pick<SeedShape, "targetList">> {
   try {
-    const j = await getJSON(`/leads/v2/coldlist/${PROFILE_ID}`);
+    const j = await getJSON(`/leads/v2/coldlist/${pid()}`);
     const rows = (j.companies || []).map((c: any, i: number) => ({
       id: i,
       company: c.company_name,
@@ -103,7 +115,7 @@ export async function fetchColdList(): Promise<Pick<SeedShape, "targetList">> {
 
 export async function fetchCompetitors(): Promise<Pick<SeedShape, "competitors">> {
   try {
-    const j = await getJSON(`/leads/v2/competitors/${PROFILE_ID}`);
+    const j = await getJSON(`/leads/v2/competitors/${pid()}`);
     return {
       competitors: (j.competitors || []).map((c: any) => ({
         name: c.name,
@@ -127,5 +139,15 @@ export async function fetchAll(): Promise<SeedShape> {
 }
 
 export async function runScan(): Promise<void> {
-  await getJSON(`/leads/v2/run/${PROFILE_ID}`, { method: "POST" });
+  await getJSON(`/leads/v2/run/${pid()}`, { method: "POST" });
+}
+
+// Onboarding: username + website + the 8 intake answers → creates a profile + builds the
+// Seller Brain. Returns { profile_id, precision_targets, segments, ... }. Takes ~60-90s.
+export async function onboard(payload: { username: string; website_url: string; intake: any }) {
+  return getJSON(`/profiles/onboard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
