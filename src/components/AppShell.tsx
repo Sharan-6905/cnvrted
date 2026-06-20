@@ -12,6 +12,7 @@ interface AppShellProps {
   onViewChange: (view: ViewType) => void
   isScanning: boolean
   onRunScan: () => void
+  onExport?: () => void
   lastScanTime: string
   children: React.ReactNode
 }
@@ -32,7 +33,7 @@ function CnvrtedMark({ size = 24 }: { size?: number }) {
   )
 }
 
-export function AppShell({ currentView, onViewChange, isScanning, onRunScan, lastScanTime, children }: AppShellProps) {
+export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, lastScanTime, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [workspace, setWorkspace] = useState("My workspace")
   useEffect(() => { setWorkspace(getUsername() || "My workspace") }, [])
@@ -190,7 +191,7 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, las
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="hidden sm:flex text-muted hover:text-ink text-xs">
+            <Button onClick={onExport} variant="ghost" size="sm" className="hidden sm:flex text-muted hover:text-ink text-xs">
               Export CSV
             </Button>
             <Button
