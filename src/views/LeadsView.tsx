@@ -1,7 +1,6 @@
 "use client";
 import React from "react"
 import { motion } from "framer-motion"
-import { seedData } from "../data/seed"
 import { PipelineTrace } from "../components/PipelineTrace"
 import { Search, Filter, Activity } from "lucide-react"
 import { Button } from "../components/ui/button"
@@ -11,10 +10,11 @@ interface LeadsViewProps {
   type: "company" | "intent"
   isScanning: boolean
   onAnimationComplete: () => void
+  data: { companyLeads: any[]; intentLeads: any[] }
 }
 
-export function LeadsView({ type, isScanning, onAnimationComplete }: LeadsViewProps) {
-  const rawData = type === "company" ? seedData.companyLeads : seedData.intentLeads
+export function LeadsView({ type, isScanning, onAnimationComplete, data }: LeadsViewProps) {
+  const rawData = type === "company" ? data.companyLeads : data.intentLeads
   const showData = !isScanning
 
   return (

@@ -1,11 +1,10 @@
 "use client";
 import React from "react"
-import { seedData } from "../data/seed"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { ArrowUpRight } from "lucide-react"
 
-export function CompetitorsView() {
-  const competitors = seedData.competitors
+export function CompetitorsView({ data }: { data: { competitors: any[] } }) {
+  const competitors = data.competitors
 
   return (
     <div className="w-full max-w-4xl pb-12">

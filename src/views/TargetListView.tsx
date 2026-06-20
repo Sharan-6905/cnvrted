@@ -1,6 +1,5 @@
 "use client";
-import React, { useState } from "react"
-import { seedData } from "../data/seed"
+import React, { useState, useEffect } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { Button } from "../components/ui/button"
 import { Progress } from "../components/ui/progress"
@@ -8,10 +7,15 @@ import { Badge } from "../components/ui/badge"
 import { ThumbsUp, ThumbsDown, Loader2, ExternalLink, Mail } from "lucide-react"
 import { cn } from "../lib/utils"
 
-export function TargetListView() {
-  const [rows, setRows] = useState(seedData.targetList.rows.map(r => ({ ...r, status: 'idle' })))
+export function TargetListView({ data }: { data: { targetList: { rows: any[] } } }) {
+  const [rows, setRows] = useState<any[]>(() => data.targetList.rows.map(r => ({ ...r, status: 'idle' })))
   const [isValidating, setIsValidating] = useState(false)
   const [isFindingContacts, setIsFindingContacts] = useState(false)
+
+  // data loads async after mount — re-sync rows when the live list arrives
+  useEffect(() => {
+    setRows(data.targetList.rows.map(r => ({ ...r, status: 'idle' })))
+  }, [data.targetList.rows])
 
   const provenCount = rows.filter(r => r.proof === 'verified').length
   const contactsCount = rows.filter(r => (r as any).contact).length

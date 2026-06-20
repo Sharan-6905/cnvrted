@@ -1,0 +1,129 @@
+// cnvrted — live data layer. Fetches the V2 backend and maps responses into the
+// exact shapes his components already consume (see data/seed.ts), so the UI is untouched.
+
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
+export const PROFILE_ID =
+  process.env.NEXT_PUBLIC_PROFILE_ID || "f52ba30f-3de8-41ed-9f5f-abdad1de26e9";
+
+// ---- seed-shaped types (loose; mirrors data/seed.ts) ----
+export type SeedShape = {
+  scan: { lastScan: string; threshold: number };
+  pipeline: { stages: any[] };
+  companyLeads: any[];
+  intentLeads: any[];
+  targetList: { total: number; proven: number; withContacts: number; rows: any[] };
+  competitors: any[];
+  status?: string;
+};
+
+export const EMPTY: SeedShape = {
+  scan: { lastScan: "—", threshold: 0.62 },
+  pipeline: { stages: [] },
+  companyLeads: [],
+  intentLeads: [],
+  targetList: { total: 0, proven: 0, withContacts: 0, rows: [] },
+  competitors: [],
+  status: "idle",
+};
+
+const stripUrl = (u?: string) =>
+  (u || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+// our signal_type -> his chip type
+const typeOf = (t?: string) => (t === "buyer_intent" ? "intent" : t || "news");
+
+function mapLead(l: any, i: number) {
+  const isIntent = l.evidence_type === "stated_intent";
+  const evidence = l.proof || l.summary || "";
+  return {
+    id: l.source_url ? `${i}-${l.source_url.slice(-12)}` : i,
+    company: l.company_name || null,
+    type: typeOf(l.signal_type),
+    subtype: l.funding_round || l.source_platform || null,
+    match: l.match_score ?? null,
+    score: l.intent_score ?? 0,
+    why: l.why || "",
+    // IntelligenceCard reads `trigger` for company, `intent` for intent
+    trigger: evidence,
+    intent: evidence,
+    source: l.source_platform || l.signal_type || "",
+    platform: l.source_platform || "",
+    source_url: l.source_url || "",
+    outreach: l.outreach || "",
+    _isIntent: isIntent,
+  };
+}
+
+// flatten our trace stages ({name,status,detail}) into his flat seed-stage shape
+const mapStages = (stages: any[] = []) =>
+  stages.map((s) => ({ name: s.name, status: s.status, ...(s.detail || {}) }));
+
+async function getJSON(path: string, init?: RequestInit) {
+  const r = await fetch(`${API}${path}`, { cache: "no-store", ...init });
+  if (!r.ok) throw new Error(`${path} -> ${r.status}`);
+  return r.json();
+}
+
+export async function fetchResults(): Promise<Partial<SeedShape>> {
+  const j = await getJSON(`/leads/v2/results/${PROFILE_ID}`);
+  const leads = (j.leads || []).map(mapLead);
+  return {
+    status: j.status || "idle",
+    companyLeads: leads.filter((l: any) => !l._isIntent),
+    intentLeads: leads.filter((l: any) => l._isIntent),
+    pipeline: { stages: mapStages(j.pipeline?.stages) },
+  };
+}
+
+export async function fetchColdList(): Promise<Pick<SeedShape, "targetList">> {
+  try {
+    const j = await getJSON(`/leads/v2/coldlist/${PROFILE_ID}`);
+    const rows = (j.companies || []).map((c: any, i: number) => ({
+      id: i,
+      company: c.company_name,
+      why: c.reason || "in-ICP target",
+      proof: c.proof_url ? "verified" : "unverified",
+      contact: c.contact_name || null,
+      linkedin: c.contact_linkedin || null,
+    }));
+    return {
+      targetList: {
+        total: j.total ?? rows.length,
+        proven: j.with_proof ?? 0,
+        withContacts: j.with_contact ?? 0,
+        rows,
+      },
+    };
+  } catch {
+    return { targetList: EMPTY.targetList };
+  }
+}
+
+export async function fetchCompetitors(): Promise<Pick<SeedShape, "competitors">> {
+  try {
+    const j = await getJSON(`/leads/v2/competitors/${PROFILE_ID}`);
+    return {
+      competitors: (j.competitors || []).map((c: any) => ({
+        name: c.name,
+        desc: c.url ? stripUrl(c.url) : "",
+        site: stripUrl(c.url),
+      })),
+    };
+  } catch {
+    return { competitors: [] };
+  }
+}
+
+// one call to assemble the whole seed-shaped payload
+export async function fetchAll(): Promise<SeedShape> {
+  const [res, cold, comp] = await Promise.all([
+    fetchResults().catch(() => ({})),
+    fetchColdList().catch(() => ({ targetList: EMPTY.targetList })),
+    fetchCompetitors().catch(() => ({ competitors: [] })),
+  ]);
+  return { ...EMPTY, ...res, ...cold, ...comp } as SeedShape;
+}
+
+export async function runScan(): Promise<void> {
+  await getJSON(`/leads/v2/run/${PROFILE_ID}`, { method: "POST" });
+}
