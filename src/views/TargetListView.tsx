@@ -121,6 +121,7 @@ export function TargetListView({ data }: { data: { targetList: { rows: any[] } }
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-10 text-center">#</TableHead>
               <TableHead className="w-[250px]">Company</TableHead>
               <TableHead className="w-[300px]">Why in-ICP</TableHead>
               <TableHead className="w-[120px]">Proof</TableHead>
@@ -130,15 +131,16 @@ export function TargetListView({ data }: { data: { targetList: { rows: any[] } }
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((row) => (
-              <TableRow 
-                key={row.id} 
+            {rows.map((row, i) => (
+              <TableRow
+                key={row.id}
                 className={cn(
                   "transition-all duration-300",
                   row.status === 'reject' && "opacity-30 grayscale",
                   row.status === 'keep' && "bg-score-high/5"
                 )}
               >
+                <TableCell className="text-center text-xs text-muted tabular-nums">{i + 1}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2.5">
                     {row.domain ? (

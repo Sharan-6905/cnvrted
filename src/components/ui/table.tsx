@@ -34,7 +34,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        "h-10 px-4 text-left align-middle font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted bg-surface [&:has([role=checkbox])]:pr-0",
+        "h-9 px-3 text-left align-middle font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted bg-surface-raised/40 border-r border-border last:border-r-0 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -45,7 +45,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+      className={cn("px-3 py-2.5 align-middle border-r border-border last:border-r-0 [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )
