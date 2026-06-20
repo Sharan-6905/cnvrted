@@ -38,6 +38,7 @@ function mapLead(l: any, i: number) {
   return {
     id: l.source_url ? `${i}-${l.source_url.slice(-12)}` : i,
     company: l.company_name || null,
+    domain: l.company_domain || "",
     type: typeOf(l.signal_type),
     subtype: l.funding_round || l.source_platform || null,
     match: l.match_score ?? null,

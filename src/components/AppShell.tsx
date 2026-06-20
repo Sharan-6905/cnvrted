@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react"
-import { LayoutDashboard, Target, Users, ListFilter, Settings, Activity, Loader2, Menu } from "lucide-react"
+import { LayoutDashboard, Target, Users, ListFilter, Settings, Activity, Loader2, Menu, Sparkles, Send } from "lucide-react"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
 
@@ -56,16 +56,18 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, las
           sidebarOpen ? "w-[232px]" : "w-[56px]"
         )}
       >
-        {/* Logo */}
+        {/* Wordmark */}
         <div className="h-14 flex items-center px-4 border-b border-border shrink-0">
-          <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
-            <CnvrtedMark size={28} />
-            {sidebarOpen && (
-              <span className="font-display font-800 text-base tracking-tight text-ink whitespace-nowrap" style={{ fontWeight: 800 }}>
-                CNVRTED
+          {sidebarOpen ? (
+            <span className="font-display font-bold text-base tracking-tight text-ink whitespace-nowrap">
+              cnvrted <span className="text-accent">v2</span>
+              <span className="ml-1.5 text-[9px] font-mono uppercase tracking-widest text-muted border border-border rounded px-1 py-0.5 align-middle">
+                beta
               </span>
-            )}
-          </div>
+            </span>
+          ) : (
+            <span className="font-display font-bold text-lg text-ink">c</span>
+          )}
         </div>
 
         {/* Workspace pill */}
@@ -129,6 +131,26 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, las
             {sidebarOpen && <span className="font-medium text-[13px]">ICP Config</span>}
           </button>
         </nav>
+
+        {/* Mock copilot — becomes the dossier-correction chatbot */}
+        {sidebarOpen && (
+          <div className="px-3 pb-2 shrink-0">
+            <div className="rounded-lg border border-border bg-surface-raised p-2.5">
+              <div className="flex items-center gap-1.5 mb-2 text-[11px] font-semibold text-ink">
+                <Sparkles className="h-3.5 w-3.5 text-accent" />
+                Ask cnvrted
+              </div>
+              <div className="relative">
+                <input
+                  placeholder="&ldquo;these aren&rsquo;t my buyers&hellip;&rdquo;"
+                  className="w-full bg-canvas border border-border rounded-md pl-2.5 pr-8 py-1.5 text-xs text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-accent"
+                />
+                <Send className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
+              </div>
+              <p className="mt-1.5 text-[9px] text-muted/60 leading-tight">Tell it what to fix — it reshapes your list.</p>
+            </div>
+          </div>
+        )}
 
         {/* Bottom */}
         <div className="p-2 border-t border-border shrink-0">
