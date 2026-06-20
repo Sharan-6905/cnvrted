@@ -16,6 +16,13 @@ export function pid(): string {
 export function setProfileId(id: string) {
   if (typeof window !== "undefined") localStorage.setItem("cnvrted_profile_id", id);
 }
+export function setUsername(name: string) {
+  if (typeof window !== "undefined") localStorage.setItem("cnvrted_username", name);
+}
+export function getUsername(): string {
+  if (typeof window !== "undefined") return localStorage.getItem("cnvrted_username") || "";
+  return "";
+}
 
 // ---- seed-shaped types (loose; mirrors data/seed.ts) ----
 export type SeedShape = {

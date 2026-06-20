@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react"
 import { Button } from "../components/ui/button"
-import { onboard, setProfileId } from "../lib/api"
+import { onboard, setProfileId, setUsername } from "../lib/api"
 
 // The 8 intake questions (+ dream companies) that build the Seller Brain.
 // Basic, functional UI — Sharan replaces the styling; the wiring stays.
@@ -68,6 +68,7 @@ export function OnboardingView() {
         intake,
       })
       setProfileId(res.profile_id)        // dashboard now follows this profile
+      setUsername(res.username || form.username.trim())
       setResult(res); setStatus("done")
     } catch (err: any) {
       setError(err?.message || "onboarding failed"); setStatus("error")

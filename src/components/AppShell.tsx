@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
+import { getUsername } from "../lib/api"
 import { LayoutDashboard, Target, Users, ListFilter, Settings, Activity, Loader2, Menu, Sparkles, Send } from "lucide-react"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
@@ -33,6 +34,8 @@ function CnvrtedMark({ size = 24 }: { size?: number }) {
 
 export function AppShell({ currentView, onViewChange, isScanning, onRunScan, lastScanTime, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [workspace, setWorkspace] = useState("My workspace")
+  useEffect(() => { setWorkspace(getUsername() || "My workspace") }, [])
 
   const navItems = [
     { id: "company", label: "Company Leads", icon: LayoutDashboard, count: 13 },
@@ -74,7 +77,7 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, las
         {sidebarOpen && (
           <div className="px-3 py-3 shrink-0">
             <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-surface-raised border border-border text-xs text-muted hover:text-ink cursor-pointer transition-colors">
-              <span className="truncate">Banao Studios</span>
+              <span className="truncate">{workspace}</span>
               <span className="ml-1 opacity-50 shrink-0">▾</span>
             </div>
           </div>
