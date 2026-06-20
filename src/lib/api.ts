@@ -7,14 +7,30 @@ export const PROFILE_ID =
 
 // Active profile — an onboarded profile (stored in localStorage) overrides the default,
 // so the dashboard follows whoever just onboarded.
+// Active profile resolution order: ?profile= in the URL → localStorage → default.
+// URL wins so a shared link shows the SAME profile to everyone (not per-browser).
 export function pid(): string {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("cnvrted_profile_id") || PROFILE_ID;
+  if (typeof window === "undefined") return PROFILE_ID;
+  const fromUrl = new URLSearchParams(window.location.search).get("profile");
+  if (fromUrl) return fromUrl;
+  return localStorage.getItem("cnvrted_profile_id") || PROFILE_ID;
+}
+// Keep the address-bar URL carrying the active profile, so copy-pasting it shares the view.
+export function syncProfileToUrl() {
+  if (typeof window === "undefined") return;
+  const id = pid();
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("profile") !== id) {
+    url.searchParams.set("profile", id);
+    window.history.replaceState({}, "", url);
   }
-  return PROFILE_ID;
 }
 export function setProfileId(id: string) {
-  if (typeof window !== "undefined") localStorage.setItem("cnvrted_profile_id", id);
+  if (typeof window === "undefined") return;
+  localStorage.setItem("cnvrted_profile_id", id);
+  const url = new URL(window.location.href);
+  url.searchParams.set("profile", id);
+  window.history.replaceState({}, "", url);
 }
 export function setUsername(name: string) {
   if (typeof window !== "undefined") localStorage.setItem("cnvrted_username", name);

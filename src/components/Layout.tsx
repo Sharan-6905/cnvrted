@@ -5,7 +5,7 @@ import { LeadsView } from "../views/LeadsView";
 import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
-import { fetchAll, runScan, EMPTY, SeedShape } from "../lib/api";
+import { fetchAll, runScan, EMPTY, SeedShape, syncProfileToUrl } from "../lib/api";
 
 export const Layout: React.FC = () => {
   const [view, setView] = useState<ViewType>("company");
@@ -25,6 +25,7 @@ export const Layout: React.FC = () => {
 
   // initial load (reads the cached last run if no scan is running)
   useEffect(() => {
+    syncProfileToUrl();   // reflect active profile in the URL so the link is shareable
     load();
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
