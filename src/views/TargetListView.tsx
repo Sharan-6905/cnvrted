@@ -139,7 +139,26 @@ export function TargetListView({ data }: { data: { targetList: { rows: any[] } }
                   row.status === 'keep' && "bg-score-high/5"
                 )}
               >
-                <TableCell className="font-medium text-ink">{row.company}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2.5">
+                    {row.domain ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={`https://www.google.com/s2/favicons?domain=${row.domain}&sz=64`} alt="" className="w-5 h-5 rounded shrink-0" />
+                    ) : (
+                      <div className="w-5 h-5 rounded bg-accent/15 text-accent text-[9px] font-bold flex items-center justify-center shrink-0">
+                        {(row.company || "?").slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-medium text-ink truncate">{row.company}</div>
+                      {row.domain && (
+                        <a href={`https://${row.domain}`} target="_blank" rel="noreferrer" className="text-[11px] font-mono text-muted hover:text-accent truncate block">
+                          {row.domain}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </TableCell>
                 <TableCell className="text-xs text-muted">{row.why}</TableCell>
                 <TableCell>
                   {row.proof === 'unverified' && <Badge variant="secondary" className="font-mono font-normal">unverified</Badge>}

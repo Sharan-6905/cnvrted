@@ -82,6 +82,7 @@ export async function fetchColdList(): Promise<Pick<SeedShape, "targetList">> {
     const rows = (j.companies || []).map((c: any, i: number) => ({
       id: i,
       company: c.company_name,
+      domain: c.company_domain || "",
       why: c.reason || "in-ICP target",
       proof: c.proof_url ? "verified" : "unverified",
       contact: c.contact_name || null,
