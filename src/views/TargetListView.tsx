@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Button } from "../components/ui/button"
 import { Progress } from "../components/ui/progress"
 import { Badge } from "../components/ui/badge"
-import { ThumbsUp, ThumbsDown, Loader2, ExternalLink, Mail } from "lucide-react"
+import { ThumbsUp, ThumbsDown, Loader2, ExternalLink, Mail, Linkedin } from "lucide-react"
 import { cn } from "../lib/utils"
 import { enrichContacts, enrichStatus } from "../lib/api"
 
@@ -121,8 +121,9 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
               <TableHead className="w-[250px]">Company</TableHead>
               <TableHead className="w-[300px]">Why in-ICP</TableHead>
               <TableHead className="w-[120px]">Proof</TableHead>
-              <TableHead className="w-[200px]">Contact</TableHead>
-              <TableHead className="w-[80px]">LinkedIn</TableHead>
+              <TableHead className="w-[170px]">Contact</TableHead>
+              <TableHead className="w-[180px]">Designation</TableHead>
+              <TableHead className="w-[220px]">Email</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
@@ -163,26 +164,31 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
                   {row.proof === 'verifying' && <Badge variant="outline" className="font-mono font-normal text-accent animate-pulse border-accent/50 bg-accent/5">verifying...</Badge>}
                   {row.proof === 'verified' && <Badge className="bg-score-high text-white font-mono font-normal border-transparent hover:bg-score-high">verified</Badge>}
                 </TableCell>
+                {/* Contact: name + LinkedIn icon beside it */}
                 <TableCell className="text-xs">
                   {(row as any).contact ? (
-                    <div>
-                      <div className="font-medium text-ink">{(row as any).contact}</div>
-                      {(row as any).title && <div className="text-muted/70 text-[10px]">{(row as any).title}</div>}
-                      {(row as any).email && <div className="font-mono text-accent text-[11px]">{(row as any).email}</div>}
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-medium text-ink truncate">{(row as any).contact}</span>
+                      {(row as any).linkedin && (
+                        <a href={(row as any).linkedin} target="_blank" rel="noreferrer" className="text-[#0A66C2] hover:opacity-80 shrink-0" title="LinkedIn profile">
+                          <Linkedin className="h-3.5 w-3.5" />
+                        </a>
+                      )}
                     </div>
                   ) : (
                     <span className="text-muted/50">—</span>
                   )}
                 </TableCell>
-                <TableCell>
-                  {(row as any).linkedin ? (
-                    <a href={(row as any).linkedin} target="_blank" rel="noreferrer">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-accent">
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
-                    </a>
+                {/* Designation */}
+                <TableCell className="text-xs text-muted">
+                  {(row as any).title || <span className="text-muted/40">—</span>}
+                </TableCell>
+                {/* Email */}
+                <TableCell className="text-xs">
+                  {(row as any).email ? (
+                    <a href={`mailto:${(row as any).email}`} className="font-mono text-accent hover:underline break-all">{(row as any).email}</a>
                   ) : (
-                    <span className="text-muted/40 text-xs pl-2">—</span>
+                    <span className="text-muted/40">—</span>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
