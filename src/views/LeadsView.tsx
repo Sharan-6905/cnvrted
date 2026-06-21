@@ -1,7 +1,7 @@
 "use client";
 import React from "react"
 import { PipelineTrace } from "../components/PipelineTrace"
-import { Search, Filter, Activity, ExternalLink } from "lucide-react"
+import { Search, Filter, Activity, ExternalLink, X } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { ScoreChip } from "../components/ScoreChip"
@@ -12,6 +12,7 @@ interface LeadsViewProps {
   isScanning: boolean
   onAnimationComplete: () => void
   data: { companyLeads: any[]; intentLeads: any[] }
+  onRemove?: (company: string) => void
 }
 
 function Favicon({ domain, name }: { domain?: string; name?: string }) {
@@ -33,7 +34,7 @@ function Favicon({ domain, name }: { domain?: string; name?: string }) {
   )
 }
 
-export function LeadsView({ type, isScanning, onAnimationComplete, data }: LeadsViewProps) {
+export function LeadsView({ type, isScanning, onAnimationComplete, data, onRemove }: LeadsViewProps) {
   const rows = type === "company" ? data.companyLeads : data.intentLeads
   const showData = !isScanning
   const evidenceLabel = type === "company" ? "Trigger" : "Stated intent"
@@ -93,6 +94,7 @@ export function LeadsView({ type, isScanning, onAnimationComplete, data }: Leads
                 <TableHead className="w-[90px]">Score</TableHead>
                 <TableHead className="min-w-[320px]">{evidenceLabel}</TableHead>
                 <TableHead className="w-[70px] text-right">Source</TableHead>
+                <TableHead className="w-8"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -135,6 +137,17 @@ export function LeadsView({ type, isScanning, onAnimationComplete, data }: Leads
                       </a>
                     ) : (
                       <span className="text-muted/40 text-xs">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {onRemove && (
+                      <button
+                        onClick={() => onRemove(r.company)}
+                        title="Remove lead"
+                        className="text-muted/40 hover:text-red-500 transition-colors"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     )}
                   </TableCell>
                 </TableRow>

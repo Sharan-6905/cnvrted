@@ -186,3 +186,21 @@ export async function refine(message: string): Promise<{ reply: string; rebuildi
 export async function undoRefine(): Promise<{ reply: string; rebuilding: boolean }> {
   return getJSON(`/profiles/${pid()}/refine/undo`, { method: "POST" });
 }
+
+// Workspace switcher: list all profiles (single-tenant demo).
+export async function listProfiles(): Promise<{ id: string; name: string }[]> {
+  try {
+    return await getJSON(`/profiles/list`);
+  } catch {
+    return [];
+  }
+}
+
+// Manually remove a single lead (the X on a row).
+export async function removeLead(company: string): Promise<{ removed: number }> {
+  return getJSON(`/leads/v2/${pid()}/remove-lead`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ company_name: company }),
+  });
+}

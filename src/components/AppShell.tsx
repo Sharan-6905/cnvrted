@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react"
 import { getUsername } from "../lib/api"
 import { AskCnvrted } from "./AskCnvrted"
+import { ProfileSwitcher } from "./ProfileSwitcher"
 import { LayoutDashboard, Target, Users, ListFilter, Settings, Activity, Loader2, Menu, Sparkles, Send } from "lucide-react"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
@@ -77,13 +78,10 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onE
           )}
         </div>
 
-        {/* Workspace pill */}
+        {/* Workspace switcher */}
         {sidebarOpen && (
           <div className="px-3 py-3 shrink-0">
-            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-surface-raised border border-border text-xs text-muted hover:text-ink cursor-pointer transition-colors">
-              <span className="truncate">{workspace}</span>
-              <span className="ml-1 opacity-50 shrink-0">▾</span>
-            </div>
+            <ProfileSwitcher onNew={() => onViewChange("onboarding")} />
           </div>
         )}
 

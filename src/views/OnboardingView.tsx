@@ -18,9 +18,8 @@ const FIELDS: { key: string; label: string; hint: string; long?: boolean }[] = [
   { key: "keywords", label: "★ Industry keywords", hint: "comma-separated — your vertical's exact words (e.g. microdrama, OTT, vertical video)" },
 ]
 
-// Prefilled with 11fps's validated answers so it's a 1-click demo. Username is blank
-// (each onboarding = a new profile, so the username must be unique).
-const DEFAULTS: Record<string, string> = {
+// 11fps's validated answers — loadable via the "Use example" button for quick demos.
+const EXAMPLE: Record<string, string> = {
   username: "",
   website_url: "https://11fps.com",
   offering: "AI-native film studio — done-for-you video/film production, prompt to final frame",
@@ -33,6 +32,13 @@ const DEFAULTS: Record<string, string> = {
   exclude: "traditional production houses, mega in-house studios",
   dream_companies: "Holywater Tech, Eros Innovation, ReelShort, DramaBox",
   keywords: "microdrama, OTT, vertical video, audio-to-video, short-form video, regional streaming",
+}
+
+// Clean slate by default — the VC fills it fresh and watches the pages populate.
+const DEFAULTS: Record<string, string> = {
+  username: "", website_url: "", offering: "", delivery_model: "", best_clients: "",
+  ideal_customer: "", buyer: "", need_trigger: "", price_tier: "", exclude: "",
+  dream_companies: "", keywords: "",
 }
 
 const CSV = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean)
@@ -134,9 +140,14 @@ export function OnboardingView() {
 
           {error && <p className="text-sm text-red-500">{error}</p>}
 
-          <Button type="submit" disabled={status === "building"} className="w-full sm:w-auto">
-            {status === "building" ? "Building your Seller Brain… (~1 min)" : "Build profile"}
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button type="submit" disabled={status === "building"}>
+              {status === "building" ? "Building your Seller Brain… (~1 min)" : "Build profile"}
+            </Button>
+            <button type="button" onClick={() => setForm(EXAMPLE)} className="text-xs text-muted hover:text-accent underline">
+              Use 11fps example
+            </button>
+          </div>
           {status === "building" && (
             <p className="text-xs text-muted">Crawling the site, researching clients, building the dossier + Target List…</p>
           )}

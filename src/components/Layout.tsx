@@ -5,7 +5,7 @@ import { LeadsView } from "../views/LeadsView";
 import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
-import { fetchAll, runScan, EMPTY, SeedShape, syncProfileToUrl } from "../lib/api";
+import { fetchAll, runScan, removeLead, EMPTY, SeedShape, syncProfileToUrl } from "../lib/api";
 
 export const Layout: React.FC = () => {
   const [view, setView] = useState<ViewType>("company");
@@ -88,6 +88,11 @@ export const Layout: React.FC = () => {
     if (rebuilding) setTimeout(() => load(), 60000);     // new precision targets after the ~60s rebuild
   }, [load]);
 
+  const onRemove = useCallback(async (company: string) => {
+    try { await removeLead(company); } catch {}
+    load();
+  }, [load]);
+
   return (
     <AppShell
       currentView={view}
@@ -105,10 +110,10 @@ export const Layout: React.FC = () => {
       lastScanTime={data.scan?.lastScan || "—"}
     >
       {(view === "company" || view === "funnel") && (
-        <LeadsView type="company" data={data} isScanning={isScanning} onAnimationComplete={() => {}} />
+        <LeadsView type="company" data={data} isScanning={isScanning} onAnimationComplete={() => {}} onRemove={onRemove} />
       )}
       {view === "intent" && (
-        <LeadsView type="intent" data={data} isScanning={isScanning} onAnimationComplete={() => {}} />
+        <LeadsView type="intent" data={data} isScanning={isScanning} onAnimationComplete={() => {}} onRemove={onRemove} />
       )}
       {view === "target" && <TargetListView data={data} />}
       {view === "competitors" && <CompetitorsView data={data} />}
