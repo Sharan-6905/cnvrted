@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react"
 import { getUsername } from "../lib/api"
+import { AskCnvrted } from "./AskCnvrted"
 import { LayoutDashboard, Target, Users, ListFilter, Settings, Activity, Loader2, Menu, Sparkles, Send } from "lucide-react"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
@@ -13,6 +14,7 @@ interface AppShellProps {
   isScanning: boolean
   onRunScan: () => void
   onExport?: () => void
+  onRefined?: (rebuilding: boolean) => void
   lastScanTime: string
   children: React.ReactNode
 }
@@ -33,7 +35,7 @@ function CnvrtedMark({ size = 24 }: { size?: number }) {
   )
 }
 
-export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, lastScanTime, children }: AppShellProps) {
+export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, onRefined, lastScanTime, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [workspace, setWorkspace] = useState("My workspace")
   useEffect(() => { setWorkspace(getUsername() || "My workspace") }, [])
@@ -136,25 +138,8 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onE
           </button>
         </nav>
 
-        {/* Mock copilot — becomes the dossier-correction chatbot */}
-        {sidebarOpen && (
-          <div className="px-3 pb-2 shrink-0">
-            <div className="rounded-lg border border-border bg-surface-raised p-2.5">
-              <div className="flex items-center gap-1.5 mb-2 text-[11px] font-semibold text-ink">
-                <Sparkles className="h-3.5 w-3.5 text-accent" />
-                Ask cnvrted
-              </div>
-              <div className="relative">
-                <input
-                  placeholder="&ldquo;these aren&rsquo;t my buyers&hellip;&rdquo;"
-                  className="w-full bg-canvas border border-border rounded-md pl-2.5 pr-8 py-1.5 text-xs text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-accent"
-                />
-                <Send className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
-              </div>
-              <p className="mt-1.5 text-[9px] text-muted/60 leading-tight">Tell it what to fix — it reshapes your list.</p>
-            </div>
-          </div>
-        )}
+        {/* Ask cnvrted — dossier-correction chatbot */}
+        {sidebarOpen && onRefined && <AskCnvrted onRefined={onRefined} />}
 
         {/* Bottom */}
         <div className="p-2 border-t border-border shrink-0">

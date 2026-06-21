@@ -83,6 +83,11 @@ export const Layout: React.FC = () => {
     }
   }, [view, data]);
 
+  const onRefined = useCallback((rebuilding: boolean) => {
+    load();                                              // excludes vanish immediately
+    if (rebuilding) setTimeout(() => load(), 60000);     // new precision targets after the ~60s rebuild
+  }, [load]);
+
   return (
     <AppShell
       currentView={view}
@@ -90,6 +95,7 @@ export const Layout: React.FC = () => {
       isScanning={isScanning}
       onRunScan={onRunScan}
       onExport={onExport}
+      onRefined={onRefined}
       lastScanTime={data.scan?.lastScan || "—"}
     >
       {(view === "company" || view === "funnel") && (

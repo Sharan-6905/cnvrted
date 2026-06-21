@@ -174,3 +174,15 @@ export async function onboard(payload: { username: string; website_url: string; 
     body: JSON.stringify(payload),
   });
 }
+
+// Refine chatbot — NL feedback rewrites the dossier + reshapes the list.
+export async function refine(message: string): Promise<{ reply: string; rebuilding: boolean; removed: number }> {
+  return getJSON(`/profiles/${pid()}/refine`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+}
+export async function undoRefine(): Promise<{ reply: string; rebuilding: boolean }> {
+  return getJSON(`/profiles/${pid()}/refine/undo`, { method: "POST" });
+}
