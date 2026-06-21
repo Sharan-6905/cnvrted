@@ -167,13 +167,27 @@ export function TargetListView({ data }: { data: { targetList: { rows: any[] } }
                   {row.proof === 'verifying' && <Badge variant="outline" className="font-mono font-normal text-accent animate-pulse border-accent/50 bg-accent/5">verifying...</Badge>}
                   {row.proof === 'verified' && <Badge className="bg-score-high text-white font-mono font-normal border-transparent hover:bg-score-high">verified</Badge>}
                 </TableCell>
-                <TableCell className="text-xs font-mono text-ink">
-                  {(row as any).contact || <span className="text-muted/50">—</span>}
+                <TableCell className="text-xs">
+                  {(row as any).contact ? (
+                    <div>
+                      <div className="font-medium text-ink">{(row as any).contact}</div>
+                      {(row as any).title && <div className="text-muted/70 text-[10px]">{(row as any).title}</div>}
+                      {(row as any).email && <div className="font-mono text-accent text-[11px]">{(row as any).email}</div>}
+                    </div>
+                  ) : (
+                    <span className="text-muted/50">—</span>
+                  )}
                 </TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-accent">
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
+                  {(row as any).linkedin ? (
+                    <a href={(row as any).linkedin} target="_blank" rel="noreferrer">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-accent">
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    </a>
+                  ) : (
+                    <span className="text-muted/40 text-xs pl-2">—</span>
+                  )}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
