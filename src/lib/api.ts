@@ -198,6 +198,14 @@ export async function listProfiles(): Promise<{ id: string; name: string }[]> {
   }
 }
 
+// Apollo contact enrichment — the "Find contacts" button (background job + poll).
+export async function enrichContacts(): Promise<{ status: string }> {
+  return getJSON(`/leads/v2/coldlist/${pid()}/enrich`, { method: "POST" });
+}
+export async function enrichStatus(): Promise<{ status: string; done?: number; total?: number }> {
+  return getJSON(`/leads/v2/coldlist/${pid()}/enrich-status`);
+}
+
 // Manually remove a single lead (the X on a row).
 export async function removeLead(company: string): Promise<{ removed: number }> {
   return getJSON(`/leads/v2/${pid()}/remove-lead`, {

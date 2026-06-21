@@ -115,7 +115,7 @@ export const Layout: React.FC = () => {
       {view === "intent" && (
         <LeadsView type="intent" data={data} isScanning={isScanning} onAnimationComplete={() => {}} onRemove={onRemove} />
       )}
-      {view === "target" && <TargetListView data={data} />}
+      {view === "target" && <TargetListView data={data} onReload={load} />}
       {view === "competitors" && <CompetitorsView data={data} />}
       {view === "onboarding" && <OnboardingView />}
     </AppShell>

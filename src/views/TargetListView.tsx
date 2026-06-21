@@ -6,8 +6,9 @@ import { Progress } from "../components/ui/progress"
 import { Badge } from "../components/ui/badge"
 import { ThumbsUp, ThumbsDown, Loader2, ExternalLink, Mail } from "lucide-react"
 import { cn } from "../lib/utils"
+import { enrichContacts, enrichStatus } from "../lib/api"
 
-export function TargetListView({ data }: { data: { targetList: { rows: any[] } } }) {
+export function TargetListView({ data, onReload }: { data: { targetList: { rows: any[] } }; onReload?: () => void }) {
   const [rows, setRows] = useState<any[]>(() => data.targetList.rows.map(r => ({ ...r, status: 'idle' })))
   const [isValidating, setIsValidating] = useState(false)
   const [isFindingContacts, setIsFindingContacts] = useState(false)
@@ -45,26 +46,21 @@ export function TargetListView({ data }: { data: { targetList: { rows: any[] } }
     }, 300)
   }
 
-  const handleFindContacts = () => {
+  const handleFindContacts = async () => {
     setIsFindingContacts(true)
-    let currentIdx = 0
-    
-    const interval = setInterval(() => {
-      setRows(prev => {
-        const next = [...prev]
-        if (currentIdx < next.length) {
-          if (currentIdx > 0) {
-            (next[currentIdx - 1] as any).contact = `hello@${next[currentIdx - 1].company.toLowerCase().replace(/\s/g, '')}.com`
-          }
-        } else {
-          (next[next.length - 1] as any).contact = `hello@${next[next.length - 1].company.toLowerCase().replace(/\s/g, '')}.com`
-          clearInterval(interval)
+    try {
+      await enrichContacts()                       // kicks off the Apollo background job
+      const poll = setInterval(async () => {
+        const s = await enrichStatus().catch(() => ({ status: "error" }))
+        if (s.status === "done" || s.status === "idle" || s.status === "error") {
+          clearInterval(poll)
           setIsFindingContacts(false)
+          onReload?.()                             // reload → real Apollo contacts show
         }
-        return next
-      })
-      currentIdx++
-    }, 400)
+      }, 3000)
+    } catch {
+      setIsFindingContacts(false)
+    }
   }
 
   const handleAction = (id: number, action: 'keep' | 'reject') => {
