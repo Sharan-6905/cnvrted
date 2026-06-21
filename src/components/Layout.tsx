@@ -96,6 +96,12 @@ export const Layout: React.FC = () => {
       onRunScan={onRunScan}
       onExport={onExport}
       onRefined={onRefined}
+      counts={{
+        company: data.companyLeads.length,
+        intent: data.intentLeads.length,
+        target: data.targetList.total,
+        competitors: data.competitors.length,
+      }}
       lastScanTime={data.scan?.lastScan || "—"}
     >
       {(view === "company" || view === "funnel") && (

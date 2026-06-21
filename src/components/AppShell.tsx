@@ -15,6 +15,7 @@ interface AppShellProps {
   onRunScan: () => void
   onExport?: () => void
   onRefined?: (rebuilding: boolean) => void
+  counts?: { company: number; intent: number; target: number; competitors: number }
   lastScanTime: string
   children: React.ReactNode
 }
@@ -35,17 +36,17 @@ function CnvrtedMark({ size = 24 }: { size?: number }) {
   )
 }
 
-export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, onRefined, lastScanTime, children }: AppShellProps) {
+export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, onRefined, counts, lastScanTime, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [workspace, setWorkspace] = useState("My workspace")
   useEffect(() => { setWorkspace(getUsername() || "My workspace") }, [])
 
   const navItems = [
-    { id: "company", label: "Company Leads", icon: LayoutDashboard, count: 13 },
-    { id: "intent", label: "Intent Leads", icon: Activity, count: 4 },
-    { id: "target", label: "Target List", icon: Target, count: 55 },
-    { id: "competitors", label: "Competitors", icon: Users, count: 11 },
-  ] as const
+    { id: "company", label: "Company Leads", icon: LayoutDashboard, count: counts?.company ?? 0 },
+    { id: "intent", label: "Intent Leads", icon: Activity, count: counts?.intent ?? 0 },
+    { id: "target", label: "Target List", icon: Target, count: counts?.target ?? 0 },
+    { id: "competitors", label: "Competitors", icon: Users, count: counts?.competitors ?? 0 },
+  ]
 
   const getTitle = () => {
     if (isScanning || currentView === "funnel") return "Pipeline Trace"
