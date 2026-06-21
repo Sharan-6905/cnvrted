@@ -206,6 +206,15 @@ export async function enrichStatus(): Promise<{ status: string; done?: number; t
   return getJSON(`/leads/v2/coldlist/${pid()}/enrich-status`);
 }
 
+// Export the current list into the founder's Notion (new database).
+export async function exportNotion(payload: { title: string; columns: any[]; rows: any[] }): Promise<{ url?: string; error?: string; written?: number }> {
+  return getJSON(`/leads/v2/${pid()}/export-notion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
 // Manually remove a single lead (the X on a row).
 export async function removeLead(company: string): Promise<{ removed: number }> {
   return getJSON(`/leads/v2/${pid()}/remove-lead`, {

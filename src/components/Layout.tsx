@@ -5,7 +5,7 @@ import { LeadsView } from "../views/LeadsView";
 import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
-import { fetchAll, runScan, removeLead, EMPTY, SeedShape, syncProfileToUrl } from "../lib/api";
+import { fetchAll, runScan, removeLead, exportNotion, EMPTY, SeedShape, syncProfileToUrl } from "../lib/api";
 
 export const Layout: React.FC = () => {
   const [view, setView] = useState<ViewType>("company");
@@ -93,6 +93,45 @@ export const Layout: React.FC = () => {
     load();
   }, [load]);
 
+  const onNotion = useCallback(async () => {
+    const date = new Date().toISOString().slice(0, 10);
+    let payload: any;
+    if (view === "company" || view === "intent") {
+      const rows = (view === "company" ? data.companyLeads : data.intentLeads).map((l: any) => ({
+        Company: l.company, Website: l.domain, Type: l.type, Score: l.score,
+        Why: l.why, Evidence: l.trigger, Outreach: l.outreach, Source: l.source_url,
+      }));
+      payload = { title: `cnvrted ${view} ${date}`, rows, columns: [
+        { name: "Company", type: "title" }, { name: "Website", type: "url" },
+        { name: "Type", type: "text" }, { name: "Score", type: "number" },
+        { name: "Why", type: "text" }, { name: "Evidence", type: "text" },
+        { name: "Outreach", type: "text" }, { name: "Source", type: "url" }] };
+    } else if (view === "target") {
+      const rows = data.targetList.rows.map((r: any) => ({
+        Company: r.company, Website: r.domain, "Why in-ICP": r.why, Proof: r.proof,
+        Contact: r.contact, Email: r.email, LinkedIn: r.linkedin,
+      }));
+      payload = { title: `cnvrted target ${date}`, rows, columns: [
+        { name: "Company", type: "title" }, { name: "Website", type: "url" },
+        { name: "Why in-ICP", type: "text" }, { name: "Proof", type: "text" },
+        { name: "Contact", type: "text" }, { name: "Email", type: "email" },
+        { name: "LinkedIn", type: "url" }] };
+    } else if (view === "competitors") {
+      const rows = data.competitors.map((c: any) => ({ Name: c.name, Site: c.site }));
+      payload = { title: `cnvrted competitors ${date}`, rows, columns: [
+        { name: "Name", type: "title" }, { name: "Site", type: "url" }] };
+    } else {
+      return;
+    }
+    try {
+      const res = await exportNotion(payload);
+      if (res.url) window.open(res.url, "_blank");
+      else alert(res.error || "Notion export failed — check the Notion setup.");
+    } catch {
+      alert("Notion export failed.");
+    }
+  }, [view, data]);
+
   return (
     <AppShell
       currentView={view}
@@ -100,6 +139,7 @@ export const Layout: React.FC = () => {
       isScanning={isScanning}
       onRunScan={onRunScan}
       onExport={onExport}
+      onNotion={onNotion}
       onRefined={onRefined}
       counts={{
         company: data.companyLeads.length,

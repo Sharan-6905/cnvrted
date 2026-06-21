@@ -15,6 +15,7 @@ interface AppShellProps {
   isScanning: boolean
   onRunScan: () => void
   onExport?: () => void
+  onNotion?: () => void
   onRefined?: (rebuilding: boolean) => void
   counts?: { company: number; intent: number; target: number; competitors: number }
   lastScanTime: string
@@ -37,7 +38,7 @@ function CnvrtedMark({ size = 24 }: { size?: number }) {
   )
 }
 
-export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, onRefined, counts, lastScanTime, children }: AppShellProps) {
+export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onExport, onNotion, onRefined, counts, lastScanTime, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [workspace, setWorkspace] = useState("My workspace")
   useEffect(() => { setWorkspace(getUsername() || "My workspace") }, [])
@@ -177,6 +178,9 @@ export function AppShell({ currentView, onViewChange, isScanning, onRunScan, onE
           <div className="flex items-center gap-2">
             <Button onClick={onExport} variant="ghost" size="sm" className="hidden sm:flex text-muted hover:text-ink text-xs">
               Export CSV
+            </Button>
+            <Button onClick={onNotion} variant="ghost" size="sm" className="hidden sm:flex text-muted hover:text-ink text-xs">
+              → Notion
             </Button>
             <Button
               onClick={onRunScan}
