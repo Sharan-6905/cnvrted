@@ -15,6 +15,7 @@ const FIELDS: { key: string; label: string; hint: string; long?: boolean }[] = [
   { key: "price_tier", label: "7. Price tier?", hint: "SMB / mid-market / enterprise" },
   { key: "exclude", label: "8. Anything to exclude?", hint: "competitors / off-fit (comma-separated)" },
   { key: "dream_companies", label: "★ Name 3-5 dream-fit companies", hint: "comma-separated — these anchor the precision search" },
+  { key: "keywords", label: "★ Industry keywords", hint: "comma-separated — your vertical's exact words (e.g. microdrama, OTT, vertical video)" },
 ]
 
 // Prefilled with 11fps's validated answers so it's a 1-click demo. Username is blank
@@ -31,6 +32,7 @@ const DEFAULTS: Record<string, string> = {
   price_tier: "mid-market",
   exclude: "traditional production houses, mega in-house studios",
   dream_companies: "Holywater Tech, Eros Innovation, ReelShort, DramaBox",
+  keywords: "microdrama, OTT, vertical video, audio-to-video, short-form video, regional streaming",
 }
 
 const CSV = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean)
@@ -60,6 +62,7 @@ export function OnboardingView() {
       price_tier: form.price_tier,
       exclude: CSV(form.exclude),
       dream_companies: CSV(form.dream_companies),
+      keywords: CSV(form.keywords),
     }
     try {
       const res: any = await onboard({
