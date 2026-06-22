@@ -77,9 +77,10 @@ function GmailIcon() {
 }
 
 // Official Slack logo — rounded-pill cross mark (2019 rebrand)
+// viewBox cropped to actual content area to eliminate whitespace
 function SlackIcon() {
   return (
-    <svg viewBox="0 0 270 270" className="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="73 73 124 124" className="w-4 h-4" xmlns="http://www.w3.org/2000/svg">
       {/* pink — left column */}
       <path fill="#E01E5A" d="M99.4 151.2c0 7.1-5.8 12.9-12.9 12.9-7.1 0-12.9-5.8-12.9-12.9 0-7.1 5.8-12.9 12.9-12.9h12.9v12.9z"/>
       <path fill="#E01E5A" d="M105.9 151.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9v-32.3z"/>
@@ -146,7 +147,7 @@ export function Dashboard() {
               <div
                 key={label}
                 title={label}
-                className="w-[26px] h-[26px] rounded-full border border-black/[0.09] bg-[#F5F5F5] flex items-center justify-center text-muted hover:text-ink hover:bg-white hover:border-black/20 transition-all cursor-pointer"
+                className="w-[30px] h-[30px] rounded-full border border-black/[0.09] bg-[#F5F5F5] flex items-center justify-center text-muted hover:bg-white hover:border-black/20 transition-all cursor-pointer"
               >
                 <Icon />
               </div>
