@@ -2,12 +2,23 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Mic, ArrowUp } from "lucide-react";
 
-const WORKSPACES = ["My Workspace"];
-
 type Message = { role: "assistant" | "user"; text: string };
 
-export function ChatSidebar() {
-  const [workspace, setWorkspace]       = useState(WORKSPACES[0]);
+interface ChatSidebarProps {
+  onSend?: (msg: string) => Promise<string>;
+  profiles?: { id: string; name: string }[];
+  activeProfileId?: string;
+  activeName?: string;
+  onSwitchProfile?: (id: string) => void;
+}
+
+export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onSwitchProfile }: ChatSidebarProps = {}) {
+  const workspaceList = profiles && profiles.length
+    ? profiles
+    : [{ id: activeProfileId || "", name: activeName || "My Workspace" }];
+  const activeLabel = activeName
+    || workspaceList.find((w) => w.id === activeProfileId)?.name
+    || "My Workspace";
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [input, setInput]               = useState("");
   const [messages, setMessages]         = useState<Message[]>([]);
@@ -18,20 +29,27 @@ export function ChatSidebar() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing]);
 
-  function send() {
+  async function send() {
     const text = input.trim();
     if (!text || typing) return;
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
     setTyping(true);
-    // TODO: replace with real API call
-    setTimeout(() => {
+    try {
+      const reply = onSend
+        ? await onSend(text)
+        : await new Promise<string>((r) =>
+            setTimeout(() => r("Backend not connected yet — integration coming soon."), 800)
+          );
+      setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
+    } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: "Backend not connected yet — integration coming soon." },
+        { role: "assistant", text: "Something went wrong refining your list — try again." },
       ]);
+    } finally {
       setTyping(false);
-    }, 800);
+    }
   }
 
   return (
@@ -48,7 +66,7 @@ export function ChatSidebar() {
             onClick={() => setDropdownOpen((v) => !v)}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-black/[0.09] text-[13px] text-ink hover:bg-[#FAFAFA] transition-colors font-sans"
           >
-            <span>{workspace}</span>
+            <span>{activeLabel}</span>
             <ChevronDown
               className="w-3.5 h-3.5 text-muted shrink-0 transition-transform"
               style={{ transform: dropdownOpen ? "rotate(180deg)" : "rotate(0deg)" }}
@@ -56,14 +74,14 @@ export function ChatSidebar() {
           </button>
           {dropdownOpen && (
             <div className="absolute top-full mt-1 left-0 right-0 bg-white border border-black/[0.08] rounded-lg shadow-float z-50 overflow-hidden py-1">
-              {WORKSPACES.map((ws) => (
+              {workspaceList.map((ws) => (
                 <button
-                  key={ws}
-                  onClick={() => { setWorkspace(ws); setDropdownOpen(false); }}
+                  key={ws.id || ws.name}
+                  onClick={() => { onSwitchProfile?.(ws.id); setDropdownOpen(false); }}
                   className="w-full text-left px-3 py-2 text-[13px] font-sans hover:bg-[#FAFAFA] transition-colors"
-                  style={{ color: ws === workspace ? "#BA7517" : "#000", fontWeight: ws === workspace ? 500 : 400 }}
+                  style={{ color: ws.id === activeProfileId ? "#BA7517" : "#000", fontWeight: ws.id === activeProfileId ? 500 : 400 }}
                 >
-                  {ws}
+                  {ws.name}
                 </button>
               ))}
             </div>

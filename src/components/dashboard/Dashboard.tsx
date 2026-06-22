@@ -69,6 +69,11 @@ interface DashboardProps {
   isScanning?: boolean;
   onRunScan?: () => void;
   onExport?: () => void;
+  // Controlled tab — when provided, the parent owns which dataset is shown.
+  activeTab?: string;
+  onTabChange?: (id: string) => void;
+  // Forwarded to the chat sidebar (refine chatbot + profile switcher).
+  chat?: React.ComponentProps<typeof ChatSidebar>;
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────
@@ -97,9 +102,15 @@ export function Dashboard({
   isScanning = false,
   onRunScan,
   onExport,
+  activeTab: controlledTab,
+  onTabChange,
+  chat,
 }: DashboardProps) {
-  const [activeTab, setActiveTab] = useState("company");
+  const [tabState, setTabState] = useState("company");
+  const activeTab = controlledTab ?? tabState;
+  const setActiveTab = (id: string) => (onTabChange ? onTabChange(id) : setTabState(id));
   const [search, setSearch]       = useState("");
+  const title = TABS.find((t) => t.id === activeTab)?.label ?? "Leads";
 
   const filtered = leads.filter(
     (l) =>
@@ -110,13 +121,13 @@ export function Dashboard({
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-white">
-      <ChatSidebar />
+      <ChatSidebar {...(chat || {})} />
 
       <main className="flex-1 min-w-0 h-full flex flex-col" style={{ background: "#F5F5F5" }}>
 
         {/* ── Header ────────────────────────────────────────── */}
         <header className="shrink-0 bg-white border-b border-black/[0.07] px-6 h-14 flex items-center gap-3">
-          <h1 className="font-sans text-[16px] font-bold text-ink tracking-tight">Company Leads</h1>
+          <h1 className="font-sans text-[16px] font-bold text-ink tracking-tight">{title}</h1>
 
           {lastScan ? (
             <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider"

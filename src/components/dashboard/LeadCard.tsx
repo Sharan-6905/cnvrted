@@ -7,7 +7,7 @@ export interface Lead {
   contact?: string;
   signalType: string;
   signalSource: string;
-  score: number;
+  score?: number | null;
   evidence: string;
   sourceUrl?: string;
 }
@@ -63,7 +63,7 @@ export function LeadCard({ company, contact, signalType, signalSource, score, ev
               <Zap className="w-3 h-3" style={{ color: "#BA7517" }} />
               {signalType} · <span className="opacity-70">{signalSource}</span>
             </span>
-            <ScoreRing score={score} />
+            {typeof score === "number" && <ScoreRing score={score} />}
           </div>
 
           {/* Right: evidence box */}
@@ -72,7 +72,7 @@ export function LeadCard({ company, contact, signalType, signalSource, score, ev
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
                   style={{ background: "#FAEEDA", color: "#633806" }}>
-                  Intent
+                  {signalType}
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-muted">· Intercepted</span>
               </div>
