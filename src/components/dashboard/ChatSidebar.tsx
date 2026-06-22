@@ -38,7 +38,7 @@ export function ChatSidebar() {
     <aside className="w-[300px] shrink-0 h-full flex flex-col bg-white border-r border-black/[0.07]">
       {/* Wordmark */}
       <div className="px-5 pt-5 pb-3 shrink-0">
-        <span className="font-display font-bold text-[15px] tracking-tight text-ink">CNVRTED</span>
+        <span className="font-display font-bold text-[16px] tracking-widest text-ink uppercase">CNVRTED</span>
       </div>
 
       {/* Workspace dropdown */}
