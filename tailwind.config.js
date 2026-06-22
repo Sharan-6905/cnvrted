@@ -32,7 +32,7 @@ export default {
         }
       },
       fontFamily: {
-        sans:    ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        sans:    ["Helvetica Neue", "Helvetica", "Arial", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         serif:   ["Besley", "Georgia", "Cambria", "serif"],
         display: ["'League Gothic'", "Helvetica Neue", "Arial", "sans-serif"],
         mono:    ["SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
