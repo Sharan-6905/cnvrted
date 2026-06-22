@@ -22,6 +22,11 @@ export default {
           light: "#FAEEDA",
           dark: "#633806",
         },
+        // Semantic tokens reused by the AppShell views (Target List / Onboarding / Ask).
+        // Mapped onto the amber + intent palette so everything stays on-brand.
+        accent: "#BA7517",
+        "score-high": "var(--intent-high)",
+        cut: "#E5484D",
         intent: {
           high: "var(--intent-high)",
           "high-bg": "var(--intent-high-bg)",

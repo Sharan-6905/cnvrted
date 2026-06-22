@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp, ExternalLink, Zap } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Zap, X } from "lucide-react";
 
 export interface Lead {
   company: string;
@@ -10,6 +10,9 @@ export interface Lead {
   score?: number | null;
   evidence: string;
   sourceUrl?: string;
+  // Optional manual-remove handler (the X on a row). Omitted on tabs where
+  // removing makes no sense (Target List / Competitors render their own views).
+  onRemove?: () => void;
 }
 
 function ScoreRing({ score }: { score: number }) {
@@ -29,7 +32,7 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
-export function LeadCard({ company, contact, signalType, signalSource, score, evidence, sourceUrl = "#" }: Lead) {
+export function LeadCard({ company, contact, signalType, signalSource, score, evidence, sourceUrl = "#", onRemove }: Lead) {
   const [collapsed, setCollapsed] = useState(false);
   const [readFull, setReadFull]   = useState(false);
   const PREVIEW = 140;
@@ -43,13 +46,24 @@ export function LeadCard({ company, contact, signalType, signalSource, score, ev
             {company}{contact ? ` (${contact})` : ""}
           </p>
         </div>
-        <button
-          onClick={() => setCollapsed((v) => !v)}
-          className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted hover:text-ink transition-colors shrink-0 ml-4"
-        >
-          Intercepted Evidence
-          {collapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-        </button>
+        <div className="flex items-center gap-3 shrink-0 ml-4">
+          <button
+            onClick={() => setCollapsed((v) => !v)}
+            className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted hover:text-ink transition-colors"
+          >
+            Intercepted Evidence
+            {collapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+          </button>
+          {onRemove && (
+            <button
+              onClick={onRemove}
+              title="Remove this lead"
+              className="text-muted/50 hover:text-cut transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {!collapsed && (

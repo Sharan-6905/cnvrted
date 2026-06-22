@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { LayoutDashboard, Activity, Target, Users, Settings, Search, SlidersHorizontal, Download, Play } from "lucide-react";
+import { LayoutDashboard, Activity, Target, Users, Settings, Search, SlidersHorizontal, Download, Play, FileText } from "lucide-react";
 import { ChatSidebar }   from "./ChatSidebar";
 import { SignalTrace }   from "./SignalTrace";
 import { FunnelMetrics } from "./FunnelMetrics";
@@ -69,9 +69,15 @@ interface DashboardProps {
   isScanning?: boolean;
   onRunScan?: () => void;
   onExport?: () => void;
+  onExportNotion?: () => void;
+  // Per-row X on lead cards (company / intent tabs). Maps company name → removeLead.
+  onRemove?: (company: string) => void;
   // Controlled tab — when provided, the parent owns which dataset is shown.
   activeTab?: string;
   onTabChange?: (id: string) => void;
+  // For non-lead tabs (Target List / Competitors / ICP Config) the parent supplies
+  // a fully-rendered view; when present it replaces the lead-card list + toolbar.
+  customBody?: React.ReactNode;
   // Forwarded to the chat sidebar (refine chatbot + profile switcher).
   chat?: React.ComponentProps<typeof ChatSidebar>;
 }
@@ -102,8 +108,11 @@ export function Dashboard({
   isScanning = false,
   onRunScan,
   onExport,
+  onExportNotion,
+  onRemove,
   activeTab: controlledTab,
   onTabChange,
+  customBody,
   chat,
 }: DashboardProps) {
   const [tabState, setTabState] = useState("company");
@@ -111,6 +120,7 @@ export function Dashboard({
   const setActiveTab = (id: string) => (onTabChange ? onTabChange(id) : setTabState(id));
   const [search, setSearch]       = useState("");
   const title = TABS.find((t) => t.id === activeTab)?.label ?? "Leads";
+  const isLeadTab = activeTab === "company" || activeTab === "intent";
 
   const filtered = leads.filter(
     (l) =>
@@ -161,6 +171,14 @@ export function Dashboard({
             Export CSV
           </button>
 
+          {onExportNotion && (
+            <button onClick={onExportNotion}
+              className="font-sans text-[12px] text-muted hover:text-ink transition-colors flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5" />
+              Notion
+            </button>
+          )}
+
           <button onClick={onRunScan} disabled={isScanning}
             className="flex items-center gap-1.5 px-4 py-1.5 rounded-full font-sans text-[12px] font-semibold text-white transition-opacity hover:opacity-80 disabled:opacity-50"
             style={{ background: "#111" }}>
@@ -172,11 +190,15 @@ export function Dashboard({
         {/* ── Body ──────────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
 
-          <SignalTrace qualified={qualifiedCount} stages={signalStages} />
+          {/* Funnel widgets are lead-centric — only on the Company / Intent tabs */}
+          {isLeadTab && (
+            <>
+              <SignalTrace qualified={qualifiedCount} stages={signalStages} />
+              <FunnelMetrics counts={funnelCounts} />
+            </>
+          )}
 
-          <FunnelMetrics counts={funnelCounts} />
-
-          {/* Tabs + toolbar */}
+          {/* Tabs (+ toolbar on lead tabs) */}
           <div className="bg-white rounded-xl border border-black/[0.08]">
             <nav className="flex items-center border-b border-black/[0.07] px-3 pt-1">
               {TABS.map(({ id, label, Icon }) => {
@@ -196,37 +218,49 @@ export function Dashboard({
               })}
             </nav>
 
-            <div className="flex items-center gap-3 px-4 py-3">
-              <div className="flex items-center gap-2 w-56 px-3 py-1.5 rounded-lg bg-[#F5F5F5] border border-black/[0.07]">
-                <Search className="w-3.5 h-3.5 text-muted shrink-0" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search intelligence…"
-                  className="flex-1 bg-transparent font-sans text-[12px] text-ink placeholder:text-black/30 outline-none" />
-              </div>
-
-              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] bg-white font-sans text-[12px] text-muted hover:text-ink transition-colors">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                Filter
-              </button>
-
-              <div className="flex-1" />
-
-              {interceptsActive > 0 && (
-                <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider"
-                     style={{ color: "#BA7517" }}>
-                  <Activity className="w-3 h-3" />
-                  {interceptsActive} Intercepts Active
+            {isLeadTab && (
+              <div className="flex items-center gap-3 px-4 py-3">
+                <div className="flex items-center gap-2 w-56 px-3 py-1.5 rounded-lg bg-[#F5F5F5] border border-black/[0.07]">
+                  <Search className="w-3.5 h-3.5 text-muted shrink-0" />
+                  <input value={search} onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search intelligence…"
+                    className="flex-1 bg-transparent font-sans text-[12px] text-ink placeholder:text-black/30 outline-none" />
                 </div>
-              )}
-            </div>
+
+                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] bg-white font-sans text-[12px] text-muted hover:text-ink transition-colors">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Filter
+                </button>
+
+                <div className="flex-1" />
+
+                {interceptsActive > 0 && (
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider"
+                       style={{ color: "#BA7517" }}>
+                    <Activity className="w-3 h-3" />
+                    {interceptsActive} Intercepts Active
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Lead cards / empty state */}
-          {filtered.length === 0 ? (
+          {/* Non-lead tabs render their own dedicated view (Target List / Competitors / ICP) */}
+          {customBody ? (
+            <div className="bg-white rounded-xl border border-black/[0.08] px-6 py-5">
+              {customBody}
+            </div>
+          ) : filtered.length === 0 ? (
             <EmptyLeads />
           ) : (
             <div className="space-y-3">
-              {filtered.map((lead, i) => <LeadCard key={i} {...lead} />)}
+              {filtered.map((lead, i) => (
+                <LeadCard
+                  key={i}
+                  {...lead}
+                  onRemove={onRemove ? () => onRemove(lead.company) : undefined}
+                />
+              ))}
             </div>
           )}
         </div>

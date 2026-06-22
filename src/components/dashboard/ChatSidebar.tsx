@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, Mic, ArrowUp } from "lucide-react";
+import { ChevronDown, Mic, ArrowUp, Plus } from "lucide-react";
 
 type Message = { role: "assistant" | "user"; text: string };
 
@@ -10,9 +10,10 @@ interface ChatSidebarProps {
   activeProfileId?: string;
   activeName?: string;
   onSwitchProfile?: (id: string) => void;
+  onNewProfile?: () => void;
 }
 
-export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onSwitchProfile }: ChatSidebarProps = {}) {
+export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onSwitchProfile, onNewProfile }: ChatSidebarProps = {}) {
   const workspaceList = profiles && profiles.length
     ? profiles
     : [{ id: activeProfileId || "", name: activeName || "My Workspace" }];
@@ -78,12 +79,24 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
                 <button
                   key={ws.id || ws.name}
                   onClick={() => { onSwitchProfile?.(ws.id); setDropdownOpen(false); }}
-                  className="w-full text-left px-3 py-2 text-[13px] font-sans hover:bg-[#FAFAFA] transition-colors"
+                  className="w-full text-left px-3 py-2 text-[13px] font-sans hover:bg-[#FAFAFA] transition-colors truncate"
                   style={{ color: ws.id === activeProfileId ? "#BA7517" : "#000", fontWeight: ws.id === activeProfileId ? 500 : 400 }}
                 >
                   {ws.name}
                 </button>
               ))}
+              {onNewProfile && (
+                <>
+                  <div className="border-t border-black/[0.06] my-1" />
+                  <button
+                    onClick={() => { setDropdownOpen(false); onNewProfile(); }}
+                    className="w-full text-left px-3 py-2 text-[13px] font-sans inline-flex items-center gap-1.5 hover:bg-[#FAFAFA] transition-colors"
+                    style={{ color: "#BA7517" }}
+                  >
+                    <Plus className="w-3.5 h-3.5" /> New profile
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

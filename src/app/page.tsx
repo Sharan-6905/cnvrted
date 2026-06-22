@@ -2,8 +2,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dashboard } from "../components/dashboard/Dashboard";
 import type { Lead } from "../components/dashboard/LeadCard";
+import { TargetListView } from "../views/TargetListView";
+import { CompetitorsView } from "../views/CompetitorsView";
+import { OnboardingView } from "../views/OnboardingView";
 import {
-  fetchAll, runScan, refine, listProfiles,
+  fetchAll, runScan, refine, listProfiles, removeLead, exportNotion,
   setProfileId, getUsername, pid, syncProfileToUrl, EMPTY, type SeedShape,
 } from "../lib/api";
 
@@ -25,29 +28,6 @@ function leadToCard(l: any): Lead {
     sourceUrl: l.source_url || "#",
   };
 }
-function targetToCard(r: any): Lead {
-  const contact = [r.contact, r.title].filter(Boolean).join(" · ");
-  return {
-    company: r.company || "Unknown",
-    contact: contact || undefined,
-    signalType: "Target",
-    signalSource: r.proof === "verified" ? "verified" : "unverified",
-    score: null,                                   // targets have no intent score
-    evidence: r.why || "",
-    sourceUrl: r.linkedin || (r.domain ? `https://${r.domain}` : "#"),
-  };
-}
-function competitorToCard(c: any): Lead {
-  return {
-    company: c.name || "Unknown",
-    signalType: "Competitor",
-    signalSource: c.site || "",
-    score: null,
-    evidence: c.desc || "",
-    sourceUrl: c.site ? `https://${c.site}` : "#",
-  };
-}
-
 const numFrom = (s: any, ...keys: string[]) => {
   for (const k of keys) if (typeof s?.[k] === "number") return s[k];
   return undefined;
@@ -73,16 +53,22 @@ export default function Page() {
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [load]);
 
-  // active tab → his Lead[]
+  // active lead tab → his Lead[]. Target List / Competitors / ICP render their
+  // own dedicated views via `customBody` below.
   const leads: Lead[] = useMemo(() => {
-    switch (activeTab) {
-      case "company":     return (data.companyLeads || []).map(leadToCard);
-      case "intent":      return (data.intentLeads  || []).map(leadToCard);
-      case "target":      return (data.targetList?.rows || []).map(targetToCard);
-      case "competitors": return (data.competitors  || []).map(competitorToCard);
-      default:            return [];                // "icp" tab — config screen TBD
-    }
+    if (activeTab === "company") return (data.companyLeads || []).map(leadToCard);
+    if (activeTab === "intent")  return (data.intentLeads  || []).map(leadToCard);
+    return [];
   }, [activeTab, data]);
+
+  // dedicated views for the non-lead tabs (preserve full Target List + Apollo +
+  // Competitors + onboarding functionality that plain lead-cards can't carry)
+  const customBody = useMemo(() => {
+    if (activeTab === "target")      return <TargetListView data={data} onReload={load} />;
+    if (activeTab === "competitors") return <CompetitorsView data={data} />;
+    if (activeTab === "icp")         return <OnboardingView />;
+    return undefined;
+  }, [activeTab, data, load]);
 
   // ── pipeline-derived stats (real backend stage in/out counts) ──────────────
   const stages = data.pipeline?.stages || [];
@@ -120,22 +106,85 @@ export default function Page() {
     }
   }, [scanning, load]);
 
-  // ── Export the current tab as CSV ──────────────────────────────────────────
+  // ── Export the current tab as CSV (full columns per tab, incl. outreach) ────
   const onExport = useCallback(() => {
-    const header = ["Company", "Contact", "Signal Type", "Source", "Score", "Evidence", "Source URL"];
     const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const body = leads.map((r) =>
-      [r.company, r.contact || "", r.signalType, r.signalSource, r.score ?? "", r.evidence, r.sourceUrl || ""]
-        .map(esc).join(","));
-    const csv = [header.join(","), ...body].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `cnvrted-${activeTab}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [leads, activeTab]);
+    const toCsv = (rows: any[], cols: { key: string; label: string }[]) =>
+      [cols.map((c) => c.label).join(","), ...rows.map((r) => cols.map((c) => esc(r[c.key])).join(","))].join("\n");
+    const dl = (name: string, csv: string) => {
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.click();
+      URL.revokeObjectURL(url);
+    };
+    const date = new Date().toISOString().slice(0, 10);
+    if (activeTab === "company" || activeTab === "intent") {
+      const rows = activeTab === "company" ? data.companyLeads : data.intentLeads;
+      dl(`cnvrted-${activeTab}-${date}.csv`, toCsv(rows, [
+        { key: "company", label: "Company" }, { key: "domain", label: "Website" },
+        { key: "type", label: "Type" }, { key: "score", label: "Score" },
+        { key: "why", label: "Why" }, { key: "trigger", label: "Evidence" },
+        { key: "outreach", label: "Outreach" }, { key: "source_url", label: "Source" },
+      ]));
+    } else if (activeTab === "target") {
+      dl(`cnvrted-target-${date}.csv`, toCsv(data.targetList.rows, [
+        { key: "company", label: "Company" }, { key: "domain", label: "Website" },
+        { key: "why", label: "Why in-ICP" }, { key: "proof", label: "Proof" },
+        { key: "contact", label: "Contact" }, { key: "title", label: "Designation" },
+        { key: "email", label: "Email" }, { key: "linkedin", label: "LinkedIn" },
+      ]));
+    } else if (activeTab === "competitors") {
+      dl(`cnvrted-competitors-${date}.csv`, toCsv(data.competitors, [
+        { key: "name", label: "Name" }, { key: "site", label: "Site" },
+      ]));
+    }
+  }, [activeTab, data]);
+
+  // ── Export the current tab to the founder's Notion ─────────────────────────
+  const onExportNotion = useCallback(async () => {
+    const date = new Date().toISOString().slice(0, 10);
+    let payload: any;
+    if (activeTab === "company" || activeTab === "intent") {
+      const rows = (activeTab === "company" ? data.companyLeads : data.intentLeads).map((l: any) => ({
+        Company: l.company, Website: l.domain, Type: l.type, Score: l.score,
+        Why: l.why, Evidence: l.trigger, Outreach: l.outreach, Source: l.source_url,
+      }));
+      payload = { title: `cnvrted ${activeTab} ${date}`, rows, columns: [
+        { name: "Company", type: "title" }, { name: "Website", type: "url" },
+        { name: "Type", type: "text" }, { name: "Score", type: "number" },
+        { name: "Why", type: "text" }, { name: "Evidence", type: "text" },
+        { name: "Outreach", type: "text" }, { name: "Source", type: "url" }] };
+    } else if (activeTab === "target") {
+      const rows = data.targetList.rows.map((r: any) => ({
+        Company: r.company, Website: r.domain, "Why in-ICP": r.why, Proof: r.proof,
+        Contact: r.contact, Email: r.email, LinkedIn: r.linkedin,
+      }));
+      payload = { title: `cnvrted target ${date}`, rows, columns: [
+        { name: "Company", type: "title" }, { name: "Website", type: "url" },
+        { name: "Why in-ICP", type: "text" }, { name: "Proof", type: "text" },
+        { name: "Contact", type: "text" }, { name: "Email", type: "email" },
+        { name: "LinkedIn", type: "url" }] };
+    } else if (activeTab === "competitors") {
+      const rows = data.competitors.map((c: any) => ({ Name: c.name, Site: c.site }));
+      payload = { title: `cnvrted competitors ${date}`, rows, columns: [
+        { name: "Name", type: "title" }, { name: "Site", type: "url" }] };
+    } else {
+      return;
+    }
+    try {
+      const res = await exportNotion(payload);
+      if (res.url) window.open(res.url, "_blank");
+      else alert(res.error || "Notion export failed — check the Notion setup.");
+    } catch {
+      alert("Notion export failed.");
+    }
+  }, [activeTab, data]);
+
+  // ── Manually remove a single lead (the X on a card) ────────────────────────
+  const onRemove = useCallback(async (company: string) => {
+    try { await removeLead(company); } catch { /* ignore */ }
+    load();
+  }, [load]);
 
   // ── Refine chatbot — NL feedback rewrites the dossier + reshapes the list ──
   const onChatSend = useCallback(async (msg: string) => {
@@ -168,12 +217,16 @@ export default function Page() {
       isScanning={scanning}
       onRunScan={onRunScan}
       onExport={onExport}
+      onExportNotion={onExportNotion}
+      onRemove={onRemove}
+      customBody={customBody}
       chat={{
         onSend: onChatSend,
         profiles,
         activeProfileId: pid(),
         activeName: getUsername() || undefined,
         onSwitchProfile,
+        onNewProfile: () => setActiveTab("icp"),
       }}
     />
   );
