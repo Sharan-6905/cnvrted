@@ -111,8 +111,9 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
             {isValidating ? <Loader2 className="mr-2 h-4 w-4 animate-spin text-muted" /> : <Activity className="mr-2 h-4 w-4 text-accent" />}
             {isValidating ? "Verifying..." : "Validate + find proof"}
           </Button>
-          <Button 
-            onClick={handleFindContacts} 
+          <Button
+            variant="outline"
+            onClick={handleFindContacts}
             disabled={isFindingContacts || contactsCount === total}
             className="w-full sm:w-48 justify-start"
           >

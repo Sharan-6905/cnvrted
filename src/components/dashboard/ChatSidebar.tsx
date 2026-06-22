@@ -57,7 +57,12 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
     <aside className="w-[300px] shrink-0 h-full flex flex-col bg-white border-r border-black/[0.07]">
       {/* Wordmark */}
       <div className="px-5 pt-5 pb-3 shrink-0">
-        <span className="font-display font-bold text-[16px] tracking-widest text-ink uppercase">CNVRTED</span>
+        <span className="font-sans font-bold text-[18px] tracking-tight text-ink whitespace-nowrap">
+          cnvrted <span style={{ color: "#BA7517" }}>v1.5</span>
+          <span className="ml-1.5 text-[9px] font-mono uppercase tracking-widest text-muted border border-black/[0.12] rounded px-1 py-0.5 align-middle">
+            beta
+          </span>
+        </span>
       </div>
 
       {/* Workspace dropdown */}
@@ -105,14 +110,14 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
       {/* Chat messages */}
       <div className="flex-1 overflow-y-auto px-5 space-y-4 pb-3">
         {messages.length === 0 && !typing && (
-          <p className="font-serif italic text-[15px] text-ink/60 leading-snug mt-2">
-            Ask me anything about your leads…
+          <p className="font-sans text-[13px] text-muted leading-relaxed mt-2">
+            Tell me what to refine in plain English — I&rsquo;ll reshape your list.
           </p>
         )}
 
         {messages.map((msg, i) =>
           msg.role === "assistant" ? (
-            <p key={i} className="font-serif italic text-[15px] leading-snug text-ink/80 max-w-[92%]">
+            <p key={i} className="font-sans text-[13px] leading-relaxed text-ink/80 max-w-[92%]">
               {msg.text}
             </p>
           ) : (
@@ -141,13 +146,13 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
 
       {/* Pinned input */}
       <div className="px-4 pb-5 shrink-0 border-t border-black/[0.05] pt-3">
-        <p className="font-sans text-[12px] text-muted mb-2 pl-0.5">Lets find your customer</p>
+        <p className="font-sans text-[12px] text-muted mb-2 pl-0.5">Refine your leads</p>
         <div className="flex items-center gap-2 px-3 py-2.5 rounded-[22px] border border-black/[0.09] bg-white">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder="Find leads, enrich data!"
+            placeholder={`e.g. "these aren't my buyers"`}
             disabled={typing}
             className="flex-1 min-w-0 bg-transparent text-[13px] font-sans text-ink placeholder:text-black/30 outline-none disabled:opacity-50"
           />

@@ -1,8 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { LayoutDashboard, Activity, Target, Users, Settings, Search, SlidersHorizontal, Download, Play, FileText } from "lucide-react";
+import { LayoutDashboard, Activity, Target, Users, Settings, Download, Play, FileText } from "lucide-react";
 import { ChatSidebar }   from "./ChatSidebar";
-import { SignalTrace }   from "./SignalTrace";
 import { FunnelMetrics } from "./FunnelMetrics";
 import { LeadCard, Lead } from "./LeadCard";
 
@@ -101,10 +100,7 @@ function EmptyLeads() {
 export function Dashboard({
   leads = [],
   funnelCounts,
-  signalStages = [],
-  qualifiedCount = 0,
   lastScan,
-  interceptsActive = 0,
   isScanning = false,
   onRunScan,
   onExport,
@@ -118,16 +114,8 @@ export function Dashboard({
   const [tabState, setTabState] = useState("company");
   const activeTab = controlledTab ?? tabState;
   const setActiveTab = (id: string) => (onTabChange ? onTabChange(id) : setTabState(id));
-  const [search, setSearch]       = useState("");
   const title = TABS.find((t) => t.id === activeTab)?.label ?? "Leads";
   const isLeadTab = activeTab === "company" || activeTab === "intent";
-
-  const filtered = leads.filter(
-    (l) =>
-      !search ||
-      l.company.toLowerCase().includes(search.toLowerCase()) ||
-      (l.contact ?? "").toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-white">
@@ -190,17 +178,12 @@ export function Dashboard({
         {/* ── Body ──────────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
 
-          {/* Funnel widgets are lead-centric — only on the Company / Intent tabs */}
-          {isLeadTab && (
-            <>
-              <SignalTrace qualified={qualifiedCount} stages={signalStages} />
-              <FunnelMetrics counts={funnelCounts} />
-            </>
-          )}
+          {/* Funnel metrics — lead-centric, only on the Company / Intent tabs */}
+          {isLeadTab && <FunnelMetrics counts={funnelCounts} />}
 
-          {/* Tabs (+ toolbar on lead tabs) */}
+          {/* Tabs */}
           <div className="bg-white rounded-xl border border-black/[0.08]">
-            <nav className="flex items-center border-b border-black/[0.07] px-3 pt-1">
+            <nav className="flex items-center px-3 pt-1">
               {TABS.map(({ id, label, Icon }) => {
                 const active = activeTab === id;
                 return (
@@ -217,32 +200,6 @@ export function Dashboard({
                 );
               })}
             </nav>
-
-            {isLeadTab && (
-              <div className="flex items-center gap-3 px-4 py-3">
-                <div className="flex items-center gap-2 w-56 px-3 py-1.5 rounded-lg bg-[#F5F5F5] border border-black/[0.07]">
-                  <Search className="w-3.5 h-3.5 text-muted shrink-0" />
-                  <input value={search} onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search intelligence…"
-                    className="flex-1 bg-transparent font-sans text-[12px] text-ink placeholder:text-black/30 outline-none" />
-                </div>
-
-                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/[0.08] bg-white font-sans text-[12px] text-muted hover:text-ink transition-colors">
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  Filter
-                </button>
-
-                <div className="flex-1" />
-
-                {interceptsActive > 0 && (
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider"
-                       style={{ color: "#BA7517" }}>
-                    <Activity className="w-3 h-3" />
-                    {interceptsActive} Intercepts Active
-                  </div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Non-lead tabs render their own dedicated view (Target List / Competitors / ICP) */}
@@ -250,11 +207,11 @@ export function Dashboard({
             <div className="bg-white rounded-xl border border-black/[0.08] px-6 py-5">
               {customBody}
             </div>
-          ) : filtered.length === 0 ? (
+          ) : leads.length === 0 ? (
             <EmptyLeads />
           ) : (
             <div className="space-y-3">
-              {filtered.map((lead, i) => (
+              {leads.map((lead, i) => (
                 <LeadCard
                   key={i}
                   {...lead}
