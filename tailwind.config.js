@@ -32,18 +32,10 @@ export default {
         }
       },
       fontFamily: {
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica",
-          "Arial",
-          "sans-serif",
-        ],
-        serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
-        display: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
-        mono: ["SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"],
+        sans:    ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        serif:   ["Besley", "Georgia", "Cambria", "serif"],
+        display: ["'League Gothic'", "Helvetica Neue", "Arial", "sans-serif"],
+        mono:    ["SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       boxShadow: {
         soft: "0 2px 8px rgba(0,0,0,0.04)",
