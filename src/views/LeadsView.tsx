@@ -1,16 +1,14 @@
 "use client";
 import React from "react"
-import { PipelineTrace } from "../components/PipelineTrace"
-import { Search, Filter, Activity, ExternalLink, X } from "lucide-react"
-import { Button } from "../components/ui/button"
+import { Activity, ExternalLink, X } from "lucide-react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table"
 import { ScoreChip } from "../components/ScoreChip"
 import { SignalTypeChip } from "../components/SignalTypeChip"
 
 interface LeadsViewProps {
   type: "company" | "intent"
-  isScanning: boolean
-  onAnimationComplete: () => void
+  isScanning?: boolean
+  onAnimationComplete?: () => void
   data: { companyLeads: any[]; intentLeads: any[] }
   onRemove?: (company: string) => void
 }
@@ -34,40 +32,13 @@ function Favicon({ domain, name }: { domain?: string; name?: string }) {
   )
 }
 
-export function LeadsView({ type, isScanning, onAnimationComplete, data, onRemove }: LeadsViewProps) {
+export function LeadsView({ type, isScanning, data, onRemove }: LeadsViewProps) {
   const rows = type === "company" ? data.companyLeads : data.intentLeads
   const showData = !isScanning
   const evidenceLabel = type === "company" ? "Trigger" : "Stated intent"
 
   return (
-    <div className="w-full pb-12 relative z-10">
-      <PipelineTrace isRunning={isScanning} onAnimationComplete={onAnimationComplete} />
-
-      {/* Controls row */}
-      <div className="mb-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-            <input
-              type="text"
-              placeholder="Search…"
-              className="h-9 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent transition-all text-ink placeholder:text-muted"
-              disabled={isScanning}
-            />
-          </div>
-          <Button variant="outline" size="sm" className="h-9 gap-2" disabled={isScanning}>
-            <Filter className="h-4 w-4" />
-            Filter
-          </Button>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-accent/10 border border-accent/20">
-          <Activity className="h-4 w-4 text-accent" />
-          <span className="text-xs font-mono text-accent uppercase tracking-wider tabular-nums">
-            {showData ? `${rows.length} rows` : "Scanning…"}
-          </span>
-        </div>
-      </div>
-
+    <div className="w-full relative z-10">
       {/* Spreadsheet-style table */}
       {!showData ? (
         <div className="space-y-2">

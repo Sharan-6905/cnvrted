@@ -123,8 +123,8 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
         </div>
       </div>
 
-      <div className="overflow-hidden border-y border-border">
-        <Table>
+      <div className="overflow-x-auto border-y border-border">
+        <Table className="min-w-[1240px]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-10 text-center">#</TableHead>
@@ -134,6 +134,7 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
               <TableHead className="w-[170px]">Contact</TableHead>
               <TableHead className="w-[180px]">Designation</TableHead>
               <TableHead className="w-[220px]">Email</TableHead>
+              <TableHead className="w-[150px]">Mobile</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
@@ -196,7 +197,15 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
                 {/* Email */}
                 <TableCell className="text-xs">
                   {(row as any).email ? (
-                    <a href={`mailto:${(row as any).email}`} className="font-mono text-accent hover:underline break-all">{(row as any).email}</a>
+                    <a href={`mailto:${(row as any).email}`} className="font-mono text-accent hover:underline whitespace-nowrap">{(row as any).email}</a>
+                  ) : (
+                    <span className="text-muted/40">—</span>
+                  )}
+                </TableCell>
+                {/* Mobile (Apollo phone — revealed by Find contacts) */}
+                <TableCell className="text-xs">
+                  {(row as any).phone ? (
+                    <a href={`tel:${(row as any).phone}`} className="font-mono text-accent hover:underline whitespace-nowrap">{(row as any).phone}</a>
                   ) : (
                     <span className="text-muted/40">—</span>
                   )}

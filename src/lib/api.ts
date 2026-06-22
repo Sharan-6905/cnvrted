@@ -123,6 +123,7 @@ export async function fetchColdList(): Promise<Pick<SeedShape, "targetList">> {
       contact: c.contact_name || null,
       title: c.contact_title || null,
       email: c.contact_email || null,
+      phone: c.contact_phone || null,
       linkedin: c.contact_linkedin || null,
     }));
     return {

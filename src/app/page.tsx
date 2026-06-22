@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dashboard } from "../components/dashboard/Dashboard";
 import type { Lead } from "../components/dashboard/LeadCard";
+import { LeadsView } from "../views/LeadsView";
 import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
@@ -61,14 +62,23 @@ export default function Page() {
     return [];
   }, [activeTab, data]);
 
-  // dedicated views for the non-lead tabs (preserve full Target List + Apollo +
-  // Competitors + onboarding functionality that plain lead-cards can't carry)
+  // manually remove a single lead (the X on a row) — defined before customBody,
+  // which closes over it.
+  const onRemove = useCallback(async (company: string) => {
+    try { await removeLead(company); } catch { /* ignore */ }
+    load();
+  }, [load]);
+
+  // every tab renders a dedicated view: Company/Intent = the spreadsheet table
+  // (LeadsView, "like before"), plus Target List (+Apollo) / Competitors / onboarding.
   const customBody = useMemo(() => {
+    if (activeTab === "company" || activeTab === "intent")
+      return <LeadsView type={activeTab} data={data} isScanning={scanning} onRemove={onRemove} />;
     if (activeTab === "target")      return <TargetListView data={data} onReload={load} />;
     if (activeTab === "competitors") return <CompetitorsView data={data} />;
     if (activeTab === "icp")         return <OnboardingView />;
     return undefined;
-  }, [activeTab, data, load]);
+  }, [activeTab, data, load, scanning, onRemove]);
 
   // ── pipeline-derived stats (real backend stage in/out counts) ──────────────
   const stages = data.pipeline?.stages || [];
@@ -131,7 +141,8 @@ export default function Page() {
         { key: "company", label: "Company" }, { key: "domain", label: "Website" },
         { key: "why", label: "Why in-ICP" }, { key: "proof", label: "Proof" },
         { key: "contact", label: "Contact" }, { key: "title", label: "Designation" },
-        { key: "email", label: "Email" }, { key: "linkedin", label: "LinkedIn" },
+        { key: "email", label: "Email" }, { key: "phone", label: "Mobile" },
+        { key: "linkedin", label: "LinkedIn" },
       ]));
     } else if (activeTab === "competitors") {
       dl(`cnvrted-competitors-${date}.csv`, toCsv(data.competitors, [
@@ -157,13 +168,13 @@ export default function Page() {
     } else if (activeTab === "target") {
       const rows = data.targetList.rows.map((r: any) => ({
         Company: r.company, Website: r.domain, "Why in-ICP": r.why, Proof: r.proof,
-        Contact: r.contact, Email: r.email, LinkedIn: r.linkedin,
+        Contact: r.contact, Email: r.email, Mobile: r.phone, LinkedIn: r.linkedin,
       }));
       payload = { title: `cnvrted target ${date}`, rows, columns: [
         { name: "Company", type: "title" }, { name: "Website", type: "url" },
         { name: "Why in-ICP", type: "text" }, { name: "Proof", type: "text" },
         { name: "Contact", type: "text" }, { name: "Email", type: "email" },
-        { name: "LinkedIn", type: "url" }] };
+        { name: "Mobile", type: "phone_number" }, { name: "LinkedIn", type: "url" }] };
     } else if (activeTab === "competitors") {
       const rows = data.competitors.map((c: any) => ({ Name: c.name, Site: c.site }));
       payload = { title: `cnvrted competitors ${date}`, rows, columns: [
@@ -180,11 +191,6 @@ export default function Page() {
     }
   }, [activeTab, data]);
 
-  // ── Manually remove a single lead (the X on a card) ────────────────────────
-  const onRemove = useCallback(async (company: string) => {
-    try { await removeLead(company); } catch { /* ignore */ }
-    load();
-  }, [load]);
 
   // ── Refine chatbot — NL feedback rewrites the dossier + reshapes the list ──
   const onChatSend = useCallback(async (msg: string) => {
