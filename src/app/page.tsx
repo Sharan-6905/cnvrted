@@ -1,7 +1,6 @@
 "use client";
-
-import { Layout } from "../components/Layout";
+import { Dashboard } from "../components/dashboard/Dashboard";
 
 export default function Page() {
-  return <Layout />;
+  return <Dashboard />;
 }

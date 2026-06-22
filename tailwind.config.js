@@ -16,6 +16,12 @@ export default {
         "muted-light": "var(--muted-light)",
         border: "var(--border)",
         "border-light": "var(--border-light)",
+        // Amber accent system
+        amber: {
+          mid: "#BA7517",
+          light: "#FAEEDA",
+          dark: "#633806",
+        },
         intent: {
           high: "var(--intent-high)",
           "high-bg": "var(--intent-high-bg)",
@@ -26,35 +32,18 @@ export default {
         }
       },
       fontFamily: {
-        // SF Pro emulation
         sans: [
-          "-apple-system", 
-          "BlinkMacSystemFont", 
-          "Segoe UI", 
-          "Roboto", 
-          "Helvetica", 
-          "Arial", 
-          "sans-serif", 
-          "Apple Color Emoji", 
-          "Segoe UI Emoji", 
-          "Segoe UI Symbol"
-        ],
-        // Söhne / Neue Haas Grotesk emulation
-        display: [
-          "Helvetica Neue",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
           "Helvetica",
           "Arial",
-          "sans-serif"
+          "sans-serif",
         ],
-        mono: [
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "Liberation Mono",
-          "Courier New",
-          "monospace"
-        ],
+        serif: ["Georgia", "Cambria", "Times New Roman", "Times", "serif"],
+        display: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+        mono: ["SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"],
       },
       boxShadow: {
         soft: "0 2px 8px rgba(0,0,0,0.04)",

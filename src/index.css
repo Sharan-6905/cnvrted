@@ -25,6 +25,8 @@
     --intent-low-bg: rgba(0, 0, 0, 0.04);
   }
 
+  html, body { height: 100%; overflow: hidden; }
+
   body {
     @apply bg-canvas text-ink antialiased font-sans;
     /* Enable subpixel antialiasing for macOS crispness */
