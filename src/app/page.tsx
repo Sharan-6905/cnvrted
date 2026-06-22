@@ -8,7 +8,7 @@ import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
 import {
   fetchAll, runScan, refine, listProfiles, removeLead, exportNotion,
-  setProfileId, getUsername, pid, syncProfileToUrl, EMPTY, type SeedShape,
+  setProfileId, setUsername, getUsername, pid, syncProfileToUrl, EMPTY, type SeedShape,
 } from "../lib/api";
 
 // ── seed-lead → his LeadCard shape ───────────────────────────────────────────
@@ -39,6 +39,7 @@ export default function Page() {
   const [activeTab, setActiveTab] = useState("company");
   const [scanning, setScanning] = useState(false);
   const [profiles, setProfiles] = useState<{ id: string; name: string }[]>([]);
+  const [username, setUsernameState] = useState("");   // reactive workspace label
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
@@ -49,6 +50,7 @@ export default function Page() {
 
   useEffect(() => {
     syncProfileToUrl();
+    setUsernameState(getUsername());
     load();
     listProfiles().then(setProfiles).catch(() => {});
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
@@ -202,10 +204,12 @@ export default function Page() {
 
   const onSwitchProfile = useCallback((id: string) => {
     if (!id) return;
+    const name = profiles.find((p) => p.id === id)?.name || "";
     setProfileId(id);
+    if (name) { setUsername(name); setUsernameState(name); }  // keep the label in sync
     load();
     listProfiles().then(setProfiles).catch(() => {});
-  }, [load]);
+  }, [load, profiles]);
 
   const lastScan =
     data.scan?.lastScan && data.scan.lastScan !== "—" ? data.scan.lastScan : undefined;
@@ -230,7 +234,7 @@ export default function Page() {
         onSend: onChatSend,
         profiles,
         activeProfileId: pid(),
-        activeName: getUsername() || undefined,
+        activeName: username || undefined,
         onSwitchProfile,
         onNewProfile: () => setActiveTab("icp"),
       }}
