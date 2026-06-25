@@ -4,6 +4,7 @@ import { LayoutDashboard, Activity, Target, Users, Settings, Download, Play, Fil
 import { ChatSidebar }   from "./ChatSidebar";
 import { FunnelMetrics } from "./FunnelMetrics";
 import { LeadCard, Lead } from "./LeadCard";
+import { notifySoon } from "../../lib/toast";
 
 // ── Tabs ─────────────────────────────────────────────────────────────────────
 const TABS = [
@@ -104,7 +105,6 @@ export function Dashboard({
   isScanning = false,
   onRunScan,
   onExport,
-  onExportNotion,
   onRemove,
   activeTab: controlledTab,
   onTabChange,
@@ -146,10 +146,11 @@ export function Dashboard({
           {/* Integration badges */}
           <div className="flex items-center gap-1">
             {INTEGRATIONS.map(({ label, Icon }) => (
-              <div key={label} title={label}
+              <button key={label} title={`${label} — coming soon`}
+                onClick={() => notifySoon(`${label} integration — coming soon`)}
                 className="w-[30px] h-[30px] rounded-full border border-black/[0.09] bg-[#F5F5F5] flex items-center justify-center text-muted hover:bg-white hover:border-black/20 transition-all cursor-pointer">
                 <Icon />
-              </div>
+              </button>
             ))}
           </div>
 
@@ -159,13 +160,12 @@ export function Dashboard({
             Export CSV
           </button>
 
-          {onExportNotion && (
-            <button onClick={onExportNotion}
-              className="font-sans text-[12px] text-muted hover:text-ink transition-colors flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5" />
-              Notion
-            </button>
-          )}
+          <button onClick={() => notifySoon("Notion export — coming soon")}
+            title="Coming soon"
+            className="font-sans text-[12px] text-muted hover:text-ink transition-colors flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5" />
+            Notion
+          </button>
 
           <button onClick={onRunScan} disabled={isScanning}
             className="flex items-center gap-1.5 px-4 py-1.5 rounded-full font-sans text-[12px] font-semibold text-white transition-opacity hover:opacity-80 disabled:opacity-50"

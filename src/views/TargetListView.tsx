@@ -7,6 +7,7 @@ import { Badge } from "../components/ui/badge"
 import { ThumbsUp, ThumbsDown, Loader2, ExternalLink, Mail } from "lucide-react"
 import { cn } from "../lib/utils"
 import { enrichContacts, enrichStatus } from "../lib/api"
+import { notifySoon } from "../lib/toast"
 
 // lucide-react dropped brand icons in recent versions, so we render LinkedIn inline.
 function Linkedin({ className }: { className?: string }) {
@@ -19,7 +20,6 @@ function Linkedin({ className }: { className?: string }) {
 
 export function TargetListView({ data, onReload }: { data: { targetList: { rows: any[] } }; onReload?: () => void }) {
   const [rows, setRows] = useState<any[]>(() => data.targetList.rows.map(r => ({ ...r, status: 'idle' })))
-  const [isValidating, setIsValidating] = useState(false)
   const [isFindingContacts, setIsFindingContacts] = useState(false)
 
   // data loads async after mount — re-sync rows when the live list arrives
@@ -31,29 +31,8 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
   const contactsCount = rows.filter(r => (r as any).contact).length
   const total = rows.length
 
-  const handleValidate = () => {
-    setIsValidating(true)
-    // Simulate validation
-    let currentIdx = 0
-    
-    const interval = setInterval(() => {
-      setRows(prev => {
-        const next = [...prev]
-        if (currentIdx < next.length) {
-          next[currentIdx].proof = 'verifying'
-          if (currentIdx > 0) {
-            next[currentIdx - 1].proof = 'verified'
-          }
-        } else {
-          next[next.length - 1].proof = 'verified'
-          clearInterval(interval)
-          setIsValidating(false)
-        }
-        return next
-      })
-      currentIdx++
-    }, 300)
-  }
+  // Real intent-validation isn't built yet — be honest rather than fake-animate it.
+  const handleValidate = () => notifySoon("Validation + proof — coming soon")
 
   const handleFindContacts = async () => {
     setIsFindingContacts(true)
@@ -102,14 +81,13 @@ export function TargetListView({ data, onReload }: { data: { targetList: { rows:
         </div>
 
         <div className="flex flex-col gap-3 w-full sm:w-auto">
-          <Button 
-            variant="outline" 
-            onClick={handleValidate} 
-            disabled={isValidating || provenCount === total}
+          <Button
+            variant="outline"
+            onClick={handleValidate}
             className="w-full sm:w-48 justify-start"
           >
-            {isValidating ? <Loader2 className="mr-2 h-4 w-4 animate-spin text-muted" /> : <Activity className="mr-2 h-4 w-4 text-accent" />}
-            {isValidating ? "Verifying..." : "Validate + find proof"}
+            <Activity className="mr-2 h-4 w-4 text-accent" />
+            Validate + find proof
           </Button>
           <Button
             variant="outline"

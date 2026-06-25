@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Mic, ArrowUp, Plus } from "lucide-react";
+import { notifySoon } from "../../lib/toast";
 
 type Message = { role: "assistant" | "user"; text: string };
 
@@ -156,7 +157,10 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
             disabled={typing}
             className="flex-1 min-w-0 bg-transparent text-[13px] font-sans text-ink placeholder:text-black/30 outline-none disabled:opacity-50"
           />
-          <button className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.06] text-muted hover:bg-black/10 transition-colors shrink-0">
+          <button
+            onClick={() => notifySoon("Voice input — coming soon")}
+            title="Coming soon"
+            className="w-8 h-8 rounded-full flex items-center justify-center bg-black/[0.06] text-muted hover:bg-black/10 transition-colors shrink-0">
             <Mic className="w-3.5 h-3.5" />
           </button>
           <button
