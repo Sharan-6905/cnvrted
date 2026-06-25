@@ -53,8 +53,8 @@ export function LeadsView({ type, isScanning, data, onRemove, onFindContacts, fi
 
   return (
     <div className="w-full relative z-10 space-y-3">
-      {/* Intent tab: find the LinkedIn poster's contact (Apollo) */}
-      {isIntent && showData && rows.length > 0 && onFindContacts && (
+      {/* Find contacts (Apollo): company tab → decision-maker by domain; intent tab → the LinkedIn poster */}
+      {showData && rows.length > 0 && onFindContacts && (
         <div className="flex justify-end">
           <Button
             variant="outline"
@@ -62,7 +62,7 @@ export function LeadsView({ type, isScanning, data, onRemove, onFindContacts, fi
             onClick={onFindContacts}
             disabled={findingContacts}
             className="gap-2"
-            title="Find the LinkedIn poster's contact (Apollo)"
+            title={isIntent ? "Find the LinkedIn poster's contact (Apollo)" : "Find a decision-maker at the company (Apollo)"}
           >
             {findingContacts ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
             {findingContacts ? "Finding contacts…" : "Find contacts"}
@@ -86,7 +86,7 @@ export function LeadsView({ type, isScanning, data, onRemove, onFindContacts, fi
         </div>
       ) : (
         <div className="overflow-x-auto border border-border rounded-xl bg-surface">
-          <Table className={isIntent ? "min-w-[1180px]" : undefined}>
+          <Table className="min-w-[1180px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10 text-center">#</TableHead>
@@ -95,14 +95,10 @@ export function LeadsView({ type, isScanning, data, onRemove, onFindContacts, fi
                 <TableHead className="w-[130px]">Type</TableHead>
                 <TableHead className="w-[90px]">Score</TableHead>
                 <TableHead className="min-w-[300px]">{evidenceLabel}</TableHead>
-                {isIntent && (
-                  <>
-                    <TableHead className="w-[160px]">Contact</TableHead>
-                    <TableHead className="w-[170px]">Designation</TableHead>
-                    <TableHead className="w-[210px]">Email</TableHead>
-                    <TableHead className="w-[140px]">Mobile</TableHead>
-                  </>
-                )}
+                <TableHead className="w-[160px]">Contact</TableHead>
+                <TableHead className="w-[170px]">Designation</TableHead>
+                <TableHead className="w-[210px]">Email</TableHead>
+                <TableHead className="w-[140px]">Mobile</TableHead>
                 <TableHead className="w-[70px] text-right">Source</TableHead>
                 <TableHead className="w-8"></TableHead>
               </TableRow>
@@ -141,45 +137,41 @@ export function LeadsView({ type, isScanning, data, onRemove, onFindContacts, fi
                     <span className="text-xs text-muted line-clamp-2">{r.trigger || r.intent || "—"}</span>
                   </TableCell>
 
-                  {isIntent && (
-                    <>
-                      {/* Contact: name + LinkedIn icon */}
-                      <TableCell className="text-xs">
-                        {r.contact ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-ink truncate">{r.contact}</span>
-                            {r.linkedin && (
-                              <a href={r.linkedin} target="_blank" rel="noreferrer" className="text-[#0A66C2] hover:opacity-80 shrink-0" title="LinkedIn profile">
-                                <Linkedin className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted/40">—</span>
+                  {/* Contact: name + LinkedIn icon */}
+                  <TableCell className="text-xs">
+                    {r.contact ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium text-ink truncate">{r.contact}</span>
+                        {r.linkedin && (
+                          <a href={r.linkedin} target="_blank" rel="noreferrer" className="text-[#0A66C2] hover:opacity-80 shrink-0" title="LinkedIn profile">
+                            <Linkedin className="h-3.5 w-3.5" />
+                          </a>
                         )}
-                      </TableCell>
-                      {/* Designation */}
-                      <TableCell className="text-xs text-muted">
-                        {r.title || <span className="text-muted/40">—</span>}
-                      </TableCell>
-                      {/* Email */}
-                      <TableCell className="text-xs">
-                        {r.email ? (
-                          <a href={`mailto:${r.email}`} className="font-mono text-accent hover:underline whitespace-nowrap">{r.email}</a>
-                        ) : (
-                          <span className="text-muted/40">—</span>
-                        )}
-                      </TableCell>
-                      {/* Mobile */}
-                      <TableCell className="text-xs">
-                        {r.phone ? (
-                          <a href={`tel:${r.phone}`} className="font-mono text-accent hover:underline whitespace-nowrap">{r.phone}</a>
-                        ) : (
-                          <span className="text-muted/40">—</span>
-                        )}
-                      </TableCell>
-                    </>
-                  )}
+                      </div>
+                    ) : (
+                      <span className="text-muted/40">—</span>
+                    )}
+                  </TableCell>
+                  {/* Designation */}
+                  <TableCell className="text-xs text-muted">
+                    {r.title || <span className="text-muted/40">—</span>}
+                  </TableCell>
+                  {/* Email */}
+                  <TableCell className="text-xs">
+                    {r.email ? (
+                      <a href={`mailto:${r.email}`} className="font-mono text-accent hover:underline whitespace-nowrap">{r.email}</a>
+                    ) : (
+                      <span className="text-muted/40">—</span>
+                    )}
+                  </TableCell>
+                  {/* Mobile */}
+                  <TableCell className="text-xs">
+                    {r.phone ? (
+                      <a href={`tel:${r.phone}`} className="font-mono text-accent hover:underline whitespace-nowrap">{r.phone}</a>
+                    ) : (
+                      <span className="text-muted/40">—</span>
+                    )}
+                  </TableCell>
 
                   <TableCell className="text-right">
                     {r.source_url ? (

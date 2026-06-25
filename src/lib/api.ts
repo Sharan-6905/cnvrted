@@ -221,6 +221,14 @@ export async function enrichIntentStatus(): Promise<{ status: string; done?: num
   return getJSON(`/leads/v2/${pid()}/enrich-intent-status`);
 }
 
+// Company-lead contact enrichment — finds a decision-maker at the company (Apollo by domain).
+export async function enrichCompany(): Promise<{ status: string }> {
+  return getJSON(`/leads/v2/${pid()}/enrich-company`, { method: "POST" });
+}
+export async function enrichCompanyStatus(): Promise<{ status: string; done?: number; total?: number }> {
+  return getJSON(`/leads/v2/${pid()}/enrich-company-status`);
+}
+
 // Export the current list into the founder's Notion (new database).
 export async function exportNotion(payload: { title: string; columns: any[]; rows: any[] }): Promise<{ url?: string; error?: string; written?: number }> {
   return getJSON(`/leads/v2/${pid()}/export-notion`, {

@@ -8,7 +8,7 @@ import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
 import {
   fetchAll, runScan, refine, listProfiles, removeLead, exportNotion,
-  enrichIntent, enrichIntentStatus,
+  enrichIntent, enrichIntentStatus, enrichCompany, enrichCompanyStatus,
   setProfileId, setUsername, getUsername, pid, syncProfileToUrl, EMPTY, type SeedShape,
 } from "../lib/api";
 
@@ -42,6 +42,7 @@ export default function Page() {
   const [profiles, setProfiles] = useState<{ id: string; name: string }[]>([]);
   const [username, setUsernameState] = useState("");   // reactive workspace label
   const [findingIntent, setFindingIntent] = useState(false);
+  const [findingCompany, setFindingCompany] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
@@ -92,6 +93,25 @@ export default function Page() {
     }
   }, [findingIntent, load]);
 
+  // Company tab "Find contacts" — Apollo decision-maker by company domain, then reload.
+  const onFindCompanyContacts = useCallback(async () => {
+    if (findingCompany) return;
+    setFindingCompany(true);
+    try {
+      await enrichCompany();
+      const poll = setInterval(async () => {
+        const s = await enrichCompanyStatus().catch(() => ({ status: "error" }));
+        if (s.status === "done" || s.status === "idle" || s.status === "error") {
+          clearInterval(poll);
+          setFindingCompany(false);
+          load();
+        }
+      }, 3000);
+    } catch {
+      setFindingCompany(false);
+    }
+  }, [findingCompany, load]);
+
   // every tab renders a dedicated view: Company/Intent = the spreadsheet table
   // (LeadsView, "like before"), plus Target List (+Apollo) / Competitors / onboarding.
   const customBody = useMemo(() => {
@@ -102,15 +122,15 @@ export default function Page() {
           data={data}
           isScanning={scanning}
           onRemove={onRemove}
-          onFindContacts={onFindIntentContacts}
-          findingContacts={findingIntent}
+          onFindContacts={activeTab === "intent" ? onFindIntentContacts : onFindCompanyContacts}
+          findingContacts={activeTab === "intent" ? findingIntent : findingCompany}
         />
       );
     if (activeTab === "target")      return <TargetListView data={data} onReload={load} />;
     if (activeTab === "competitors") return <CompetitorsView data={data} />;
     if (activeTab === "icp")         return <OnboardingView />;
     return undefined;
-  }, [activeTab, data, load, scanning, onRemove, onFindIntentContacts, findingIntent]);
+  }, [activeTab, data, load, scanning, onRemove, onFindIntentContacts, findingIntent, onFindCompanyContacts, findingCompany]);
 
   // ── pipeline-derived stats (real backend stage in/out counts) ──────────────
   const stages = data.pipeline?.stages || [];
