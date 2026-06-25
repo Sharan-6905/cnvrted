@@ -86,6 +86,12 @@ function mapLead(l: any, i: number) {
     platform: l.source_platform || "",
     source_url: l.source_url || "",
     outreach: l.outreach || "",
+    // contact enrichment (Apollo) — present on intent leads after "Find contacts"
+    contact: l.contact_name || null,
+    title: l.contact_title || null,
+    email: l.contact_email || null,
+    phone: l.contact_phone || null,
+    linkedin: l.contact_linkedin || null,
     _isIntent: isIntent,
   };
 }
@@ -205,6 +211,14 @@ export async function enrichContacts(): Promise<{ status: string }> {
 }
 export async function enrichStatus(): Promise<{ status: string; done?: number; total?: number }> {
   return getJSON(`/leads/v2/coldlist/${pid()}/enrich-status`);
+}
+
+// Intent-lead contact enrichment — finds the LinkedIn POSTER (author) per intent lead.
+export async function enrichIntent(): Promise<{ status: string }> {
+  return getJSON(`/leads/v2/${pid()}/enrich-intent`, { method: "POST" });
+}
+export async function enrichIntentStatus(): Promise<{ status: string; done?: number; total?: number }> {
+  return getJSON(`/leads/v2/${pid()}/enrich-intent-status`);
 }
 
 // Export the current list into the founder's Notion (new database).
