@@ -2,6 +2,7 @@
 import React, { useState } from "react"
 import { Button } from "../components/ui/button"
 import { onboard, setProfileId, setUsername } from "../lib/api"
+import { getStoredUser } from "../lib/auth"
 
 // The 8 intake questions (+ dream companies) that build the Seller Brain.
 // Basic, functional UI — Sharan replaces the styling; the wiring stays.
@@ -91,6 +92,12 @@ export function OnboardingView() {
         Pick a username, drop your website, answer 8 questions. We research your clients + dream
         accounts and build a deep dossier, then find precise-fit companies.
       </p>
+      {!getStoredUser()?.is_admin && (
+        <p className="mt-3 inline-block rounded-md border border-accent/30 bg-accent/5 px-3 py-1.5 text-xs text-muted">
+          Trial: up to <span className="text-ink font-medium">2 profiles</span>, with{" "}
+          <span className="text-ink font-medium">2 scans each</span>.
+        </p>
+      )}
 
       {status !== "done" && (
         <form onSubmit={submit} className="mt-6 space-y-4">

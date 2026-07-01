@@ -4,35 +4,19 @@
 import { getToken, clearAuth } from "./auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
-export const PROFILE_ID =
-  process.env.NEXT_PUBLIC_PROFILE_ID || "f52ba30f-3de8-41ed-9f5f-abdad1de26e9";
+export const PROFILE_ID = process.env.NEXT_PUBLIC_PROFILE_ID || "";
 
-// Active profile — an onboarded profile (stored in localStorage) overrides the default,
-// so the dashboard follows whoever just onboarded.
-// Active profile resolution order: ?profile= in the URL → localStorage → default.
-// URL wins so a shared link shows the SAME profile to everyone (not per-browser).
+// Active profile lives in localStorage only — it is NOT exposed in the URL
+// (multi-tenant: nobody should see or share another account's profile id).
 export function pid(): string {
-  if (typeof window === "undefined") return PROFILE_ID;
-  const fromUrl = new URLSearchParams(window.location.search).get("profile");
-  if (fromUrl) return fromUrl;
-  return localStorage.getItem("cnvrted_profile_id") || PROFILE_ID;
+  if (typeof window === "undefined") return "";
+  return localStorage.getItem("cnvrted_profile_id") || "";
 }
-// Keep the address-bar URL carrying the active profile, so copy-pasting it shares the view.
-export function syncProfileToUrl() {
-  if (typeof window === "undefined") return;
-  const id = pid();
-  const url = new URL(window.location.href);
-  if (url.searchParams.get("profile") !== id) {
-    url.searchParams.set("profile", id);
-    window.history.replaceState({}, "", url);
-  }
-}
+// Kept as a no-op so callers don't break — the profile id is no longer in the URL.
+export function syncProfileToUrl() { /* intentionally empty */ }
 export function setProfileId(id: string) {
   if (typeof window === "undefined") return;
   localStorage.setItem("cnvrted_profile_id", id);
-  const url = new URL(window.location.href);
-  url.searchParams.set("profile", id);
-  window.history.replaceState({}, "", url);
 }
 export function setUsername(name: string) {
   if (typeof window !== "undefined") localStorage.setItem("cnvrted_username", name);
@@ -118,7 +102,15 @@ async function getJSON(path: string, init?: RequestInit) {
     }
     throw new Error(`${path} -> 401`);
   }
-  if (!r.ok) throw new Error(`${path} -> ${r.status}`);
+  if (!r.ok) {
+    // surface the backend's message (e.g. trial-limit text) when present
+    let detail = "";
+    try {
+      const j = await r.json();
+      detail = typeof j?.detail === "string" ? j.detail : "";
+    } catch { /* no json body */ }
+    throw new Error(detail || `${path} -> ${r.status}`);
+  }
   return r.json();
 }
 
@@ -186,8 +178,8 @@ export async function fetchAll(): Promise<SeedShape> {
   return { ...EMPTY, ...res, ...cold, ...comp } as SeedShape;
 }
 
-export async function runScan(): Promise<void> {
-  await getJSON(`/leads/v2/run/${pid()}`, { method: "POST" });
+export async function runScan(): Promise<{ status?: string; message?: string; limit?: number }> {
+  return getJSON(`/leads/v2/run/${pid()}`, { method: "POST" });
 }
 
 // Onboarding: username + website + the 8 intake answers → creates a profile + builds the

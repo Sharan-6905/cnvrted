@@ -1,6 +1,5 @@
-// Minimal, dependency-free toast. Used to mark not-yet-built buttons as "coming soon"
-// so they give honest feedback instead of doing nothing (or faking work).
-export function notifySoon(message = "Coming soon — build in progress") {
+// Minimal, dependency-free toast.
+export function notify(message: string, ms = 2600) {
   if (typeof document === "undefined") return;
   const el = document.createElement("div");
   el.textContent = message;
@@ -29,5 +28,10 @@ export function notifySoon(message = "Coming soon — build in progress") {
     el.style.opacity = "0";
     el.style.transform = "translateX(-50%) translateY(8px)";
     setTimeout(() => el.remove(), 250);
-  }, 1800);
+  }, ms);
+}
+
+// Marks not-yet-built buttons as "coming soon" so they give honest feedback.
+export function notifySoon(message = "Coming soon — build in progress") {
+  notify(message, 1800);
 }

@@ -7,6 +7,7 @@ import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
 import { isAuthed, logout } from "../lib/auth";
+import { notify } from "../lib/toast";
 import {
   fetchAll, runScan, refine, listProfiles, removeLead, exportNotion,
   enrichIntent, enrichIntentStatus, enrichCompany, enrichCompanyStatus,
@@ -166,7 +167,13 @@ export default function Page() {
     if (scanning) return;
     setScanning(true);
     try {
-      await runScan();
+      const res = await runScan();
+      if (res?.status !== "started") {
+        if (res?.status === "rate_limited") notify(res.message || "Trial scan limit reached for this profile.");
+        else if (res?.status === "already_running") notify("A scan is already running.");
+        setScanning(false);
+        return;
+      }
       pollRef.current = setInterval(async () => {
         const d = await load();
         if (d.status === "done" || d.status === "error") {
