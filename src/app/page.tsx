@@ -6,6 +6,7 @@ import { LeadsView } from "../views/LeadsView";
 import { TargetListView } from "../views/TargetListView";
 import { CompetitorsView } from "../views/CompetitorsView";
 import { OnboardingView } from "../views/OnboardingView";
+import { isAuthed, logout } from "../lib/auth";
 import {
   fetchAll, runScan, refine, listProfiles, removeLead, exportNotion,
   enrichIntent, enrichIntentStatus, enrichCompany, enrichCompanyStatus,
@@ -43,6 +44,7 @@ export default function Page() {
   const [username, setUsernameState] = useState("");   // reactive workspace label
   const [findingIntent, setFindingIntent] = useState(false);
   const [findingCompany, setFindingCompany] = useState(false);
+  const [authed, setAuthed] = useState(false);   // gate the whole app on login
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
@@ -51,13 +53,23 @@ export default function Page() {
     return d;
   }, []);
 
+  // Auth guard — no token → bounce to /login before any data call fires.
   useEffect(() => {
+    if (!isAuthed()) {
+      window.location.href = "/login";
+      return;
+    }
+    setAuthed(true);
+  }, []);
+
+  useEffect(() => {
+    if (!authed) return;
     syncProfileToUrl();
     setUsernameState(getUsername());
     load();
     listProfiles().then(setProfiles).catch(() => {});
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, [load]);
+  }, [authed, load]);
 
   // active lead tab → his Lead[]. Target List / Competitors / ICP render their
   // own dedicated views via `customBody` below.
@@ -264,6 +276,9 @@ export default function Page() {
   const lastScan =
     data.scan?.lastScan && data.scan.lastScan !== "—" ? data.scan.lastScan : undefined;
 
+  // While the auth guard resolves (or is redirecting), render nothing.
+  if (!authed) return null;
+
   return (
     <Dashboard
       leads={leads}
@@ -287,6 +302,7 @@ export default function Page() {
         activeName: username || undefined,
         onSwitchProfile,
         onNewProfile: () => setActiveTab("icp"),
+        onLogout: logout,
       }}
     />
   );

@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, Mic, ArrowUp, Plus } from "lucide-react";
+import { ChevronDown, Mic, ArrowUp, Plus, LogOut } from "lucide-react";
 import { notifySoon } from "../../lib/toast";
 
 type Message = { role: "assistant" | "user"; text: string };
@@ -12,9 +12,10 @@ interface ChatSidebarProps {
   activeName?: string;
   onSwitchProfile?: (id: string) => void;
   onNewProfile?: () => void;
+  onLogout?: () => void;
 }
 
-export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onSwitchProfile, onNewProfile }: ChatSidebarProps = {}) {
+export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onSwitchProfile, onNewProfile, onLogout }: ChatSidebarProps = {}) {
   const workspaceList = profiles && profiles.length
     ? profiles
     : [{ id: activeProfileId || "", name: activeName || "My Workspace" }];
@@ -100,6 +101,17 @@ export function ChatSidebar({ onSend, profiles, activeProfileId, activeName, onS
                     style={{ color: "#BA7517" }}
                   >
                     <Plus className="w-3.5 h-3.5" /> New profile
+                  </button>
+                </>
+              )}
+              {onLogout && (
+                <>
+                  <div className="border-t border-black/[0.06] my-1" />
+                  <button
+                    onClick={() => { setDropdownOpen(false); onLogout(); }}
+                    className="w-full text-left px-3 py-2 text-[13px] font-sans inline-flex items-center gap-1.5 hover:bg-[#FAFAFA] transition-colors text-muted"
+                  >
+                    <LogOut className="w-3.5 h-3.5" /> Log out
                   </button>
                 </>
               )}

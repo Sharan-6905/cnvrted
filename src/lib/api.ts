@@ -1,6 +1,8 @@
 // cnvrted — live data layer. Fetches the V2 backend and maps responses into the
 // exact shapes his components already consume (see data/seed.ts), so the UI is untouched.
 
+import { getToken, clearAuth } from "./auth";
+
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
 export const PROFILE_ID =
   process.env.NEXT_PUBLIC_PROFILE_ID || "f52ba30f-3de8-41ed-9f5f-abdad1de26e9";
@@ -101,7 +103,21 @@ const mapStages = (stages: any[] = []) =>
   stages.map((s) => ({ name: s.name, status: s.status, ...(s.detail || {}) }));
 
 async function getJSON(path: string, init?: RequestInit) {
-  const r = await fetch(`${API}${path}`, { cache: "no-store", ...init });
+  // attach the auth token on every call
+  const token = getToken();
+  const headers: Record<string, string> = { ...(init?.headers as Record<string, string>) };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const r = await fetch(`${API}${path}`, { cache: "no-store", ...init, headers });
+
+  // token missing/expired/invalid → drop it and bounce to login
+  if (r.status === 401) {
+    clearAuth();
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+      window.location.href = "/login";
+    }
+    throw new Error(`${path} -> 401`);
+  }
   if (!r.ok) throw new Error(`${path} -> ${r.status}`);
   return r.json();
 }
